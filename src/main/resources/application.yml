@@ -1,0 +1,97 @@
+spring:
+  application:
+    name: java-ai-assistant
+  mvc:
+    async:
+      request-timeout: -1   # 禁用 Spring MVC 异步超时，长任务（PPTX/代码生成）不会被强制断开
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 110MB
+  ai:
+    # ── Anthropic (Claude) ──────────────────────────────────────
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        options:
+          model: claude-opus-4-6
+          max-tokens: 8096
+    # ── OpenAI / 通义千问 (二选一，看 A.model-provider) ────────
+    # 千问模式：把 base-url 指向阿里百炼，api-key 换成 DashScope Key
+    # OpenAI 模式：base-url 不填（用默认值），api-key 填 OpenAI Key
+    openai:
+      #api-key: ${DASHSCOPE_API_KEY:${OPENAI_API_KEY:}}
+      api-key: sk-57aba3d8084d460ab56b580e3ff4e266
+      # 千问：https://dashscope.aliyuncs.com/compatible-mode
+      # OpenAI：留空即可（Spring AI 默认 https://api.openai.com）
+      base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
+      chat:
+        options:
+          # 千问可选：qwen-max / qwen-plus / qwen-turbo / qwen3-235b-a22b
+          # OpenAI 可选：gpt-4o / gpt-4o-mini
+          model: ${AI_MODEL:qwen3.5-plus}
+    mcp:
+      server:
+        enabled: true
+        name: java-ai-assistant
+        version: 1.0.0
+      client:
+        # 设为 true 并配置 connections 后，将连接外部 MCP Server 并导入其工具
+        enabled: false
+        # connections:
+        #   my-mcp-server:
+        #     type: sse
+        #     url: http://localhost:3001/sse
+A:
+  # 切换模型后端：anthropic | openai | qwen
+  model-provider: ${AI_MODEL_PROVIDER:qwen}
+  #skills-dir: ${user.home}/.ai-assistant/skills
+  skills-dir: G:/codes/Agent/workspace/.ai-assistant/skills
+  session-history-limit: 20
+  tool-timeout-seconds: 30
+  sandbox-timeout-seconds: 30
+  allow-shell-exec: true
+  #workspace-dir: ${user.home}/.ai-assistant/workspace
+  workspace-dir: G:/codes/Agent/workspace/.ai-assistant/workspace
+  #memory-dir: ${user.home}/.ai-assistant/memory
+  memory-dir: G:/codes/Agent/workspace/.ai-assistant/memory
+  #sessions-dir: ${user.home}/.ai-assistant/sessions
+  sessions-dir: G:/codes/Agent/workspace/.ai-assistant/sessions
+  # 启用命令行模式（本地调试用）
+  cli-mode: ${AI_CLI_MODE:false}
+  # 启动时自动打开浏览器（false 可关闭）
+  auto-open-browser: true
+  # 人工确认机制：危险工具执行前是否弹出确认框（默认 false，按需开启）
+  confirm-dangerous-tools: true
+  # ReAct 模式：强制模型每次调用工具前先 think()，实现 Thought→Action→Observation 循环
+  # 开启后对规划类任务效果显著，但会增加 token 消耗（每步多一次 think 工具调用）
+  react-mode: false
+  # 语音识别模型
+  asr-model: qwen3-asr-flash-realtime
+  # 语音合成模型（CosyVoice WebSocket TTS） cosyvoice-v3-flash  qwen3-tts-vd-realtime-2026-01-15
+  tts-model: cosyvoice-v3-flash
+  # 发音人（longanyang=男声 longxiaochun_v2=男声 longxiaoxia_v2=女声 longmiao_v2=女声）
+  tts-voice: longanyang
+  # 搜索引擎配置（按优先级：博查 → 秘塔 → DuckDuckGo 兜底）
+  search:
+    # 博查AI（推荐，国内最强AI搜索，DeepSeek官方供应商）注册：open.bochaai.com
+    bocha-api-key: ${BOCHA_API_KEY:sk-0a7a5bcda5304e72ae74bf648621c0d3}
+    # 秘塔搜索（¥0.03/次，备用）注册：metaso.cn
+    metaso-api-key: ${METASO_API_KEY:}
+  # 确认超时时间（秒），超时后自动取消操作
+  confirmation-timeout-seconds: 60
+  # 需要确认的工具列表（逗号分隔，confirm-dangerous-tools=true 时生效）
+  dangerous-tools: exec,writeFile,gitRun,deleteMemory,queryDatabase
+  # 沙箱模式：none（直接执行）| docker（容器隔离，需安装 Docker Desktop）
+  sandbox-mode: none
+  # Docker 沙箱配置（sandbox-mode=docker 时生效）
+  # 普通任务用 python:3.11-slim，浏览器 automation 用 mcr.microsoft.com/playwright/python:v1.44.0
+  sandbox-docker-image: python:3.11-slim
+  sandbox-docker-memory: 1g
+# MCP Server —— 暴露工具给外部 MCP 客户端（Cursor、Claude Desktop 等）
+# 接入方式：HTTP SSE  http://localhost:8080/mcp/sse
+logging:
+  level:
+    com.aiassistant: DEBUG
+    org.springframework.ai: INFO
+    io.modelcontextprotocol: WARN

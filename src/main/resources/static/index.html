@@ -1,0 +1,3932 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kayi · 个人助手</title>
+
+  <link rel="stylesheet" href="lib/inter/inter.css">
+  <script src="lib/marked/marked.min.js"></script>
+  <link id="hljs-theme-dark" rel="stylesheet" href="lib/highlight.js/styles/github-dark.min.css" />
+  <link id="hljs-theme-light" rel="stylesheet" href="lib/highlight.js/styles/github.min.css" disabled />
+  <script src="lib/highlight.js/highlight.min.js"></script>
+  <!-- KaTeX：数学公式渲染 -->
+  <link rel="stylesheet" href="lib/katex/katex.min.css" />
+  <script src="lib/katex/katex.min.js"></script>
+  <!-- ECharts：数据可视化 -->
+  <script src="lib/echarts/echarts.min.js"></script>
+
+  <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── 暗色主题（2026 Indigo Dark）───────────────── */
+:root,
+[data-theme="dark"] {
+  --bg:           #0d0d14;
+  --surface:      #13131f;
+  --surface2:     #1a1a2e;
+  --surface3:     #22223a;
+  --border:       #2a2a45;
+  --border-light: rgba(107,107,255,.15);
+  --border-glow:  rgba(107,107,255,.3);
+  --accent:       #6b6bff;
+  --accent2:      #a855f7;
+  --accent3:      #818cf8;
+  --accent-hover: #8080ff;
+  --accent-dim:   rgba(107,107,255,.12);
+  --text:         #c4c4e0;
+  --text-bright:  #e8e8f5;
+  --text-muted:   #6060a0;
+  --text-subtle:  #3a3a65;
+  --user-bg:      #12121e;
+  --user-border:  #2a2a55;
+  --ai-bg:        #0f0f1c;
+  --error-bg:     #1a0f14;
+  --error:        #ff4466;
+  --warn:         #f59e0b;
+  --success:      #22c55e;
+  --code-bg:      #0a0a15;
+  --code-border:  #1e1e35;
+  --inline-code-bg:    #161625;
+  --inline-code-color: #c084fc;
+  --scrollbar:    #2a2a45;
+  --overlay:      rgba(5,5,15,.88);
+  --radius:       12px;
+  --radius-sm:    8px;
+  --radius-lg:    16px;
+  --glow-xs: 0 0 12px rgba(107,107,255,.2);
+  --glow-sm: 0 0 22px rgba(107,107,255,.28);
+  --glow-md: 0 0 40px rgba(107,107,255,.35);
+  --glow-lg: 0 0 60px rgba(107,107,255,.45);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,.4);
+  --shadow-md: 0 6px 28px rgba(0,0,0,.55);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,.7);
+}
+
+/* ── 亮色主题 ─────────────────────────────── */
+[data-theme="light"] {
+  --bg:           #eef2fb;
+  --surface:      #ffffff;
+  --surface2:     #f0f4ff;
+  --surface3:     #e4eaf8;
+  --border:       #c8d6f0;
+  --border-light: rgba(107,107,255,.12);
+  --border-glow:  transparent;
+  --accent:       #5b5bef;
+  --accent2:      #7c3aed;
+  --accent3:      #818cf8;
+  --accent-hover: #4747d8;
+  --accent-dim:   rgba(107,107,255,.08);
+  --text:         #0f1c30;
+  --text-bright:  #000d1a;
+  --text-muted:   #607090;
+  --text-subtle:  #94a3b8;
+  --user-bg:      #dbeafe;
+  --user-border:  #93c5fd;
+  --ai-bg:        #ffffff;
+  --error-bg:     #fff0f0;
+  --error:        #dc2626;
+  --warn:         #d97706;
+  --success:      #16a34a;
+  --code-bg:      #f8fafc;
+  --code-border:  #cbd5e1;
+  --inline-code-bg:    #f1f5f9;
+  --inline-code-color: #7c3aed;
+  --scrollbar:    #c8d6f0;
+  --overlay:      rgba(0,0,0,.45);
+  --radius:       12px;
+  --radius-sm:    8px;
+  --radius-lg:    16px;
+  --glow-xs: none; --glow-sm: none; --glow-md: none; --glow-lg: none;
+  --shadow-sm: 0 2px 12px rgba(0,0,0,.07);
+  --shadow-md: 0 6px 24px rgba(0,0,0,.1);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,.14);
+}
+
+body, header, .bubble, .input-box, .btn-icon, .suggestion, .session-badge {
+  transition: background .25s, border-color .25s, color .25s;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── 2026 暗色背景：环境光晕（无网格）──── */
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 15% 0%, rgba(107,107,255,.10) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 100%, rgba(168,85,247,.09) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 35% at 50% 50%, rgba(107,107,255,.04) 0%, transparent 70%);
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* ── 头部 ─────────────────────────────────── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+  height: 56px;
+  background: rgba(13,13,20,.82);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid rgba(107,107,255,.1);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+}
+[data-theme="light"] header {
+  background: rgba(255,255,255,.82);
+  border-bottom: 1px solid rgba(200,214,240,.55);
+  box-shadow: 0 1px 0 rgba(200,214,240,.5), 0 4px 20px rgba(0,0,0,.06);
+}
+[data-theme="dark"] header {
+  box-shadow: 0 1px 0 rgba(107,107,255,.12), var(--shadow-md);
+}
+[data-theme="dark"] header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(107,107,255,.55) 30%, rgba(107,107,255,.75) 50%, rgba(168,85,247,.55) 70%, transparent 100%);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.logo { font-size: 22px; line-height: 1; }
+.title {
+  font-weight: 700; font-size: 16px; letter-spacing: 2px;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+[data-theme="dark"] .title {
+  color: #e8e8ff;
+  text-shadow: 0 0 24px rgba(107,107,255,.7), 0 0 48px rgba(107,107,255,.25);
+}
+[data-theme="light"] .title { color: #1e3a5f; }
+.subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: .3px; }
+.header-right { display: flex; align-items: center; gap: 6px; }
+
+.session-badge {
+  font-size: 11px; color: var(--text-muted);
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 4px 12px; border-radius: 20px;
+  max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: "Inter", sans-serif;
+}
+
+.btn-icon {
+  background: transparent; border: none;
+  color: var(--text-muted); border-radius: var(--radius-sm);
+  padding: 6px 10px; cursor: pointer; font-size: 14px;
+  transition: all .2s cubic-bezier(.4,0,.2,1); display: flex; align-items: center; gap: 4px;
+  position: relative;
+}
+.btn-icon:hover { background: var(--accent-dim); color: var(--accent); }
+[data-theme="light"] .btn-icon:hover { background: rgba(107,107,255,.08); color: var(--accent); }
+
+#themeBtn {
+  width: 34px; height: 34px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; border-radius: 50%;
+}
+
+#aiLogoBtn {
+  position: relative; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--border); cursor: pointer; overflow: hidden; padding: 0;
+  background: transparent; display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  transition: border-color .2s cubic-bezier(.4,0,.2,1), transform .2s, box-shadow .2s;
+  flex-shrink: 0;
+}
+[data-theme="dark"] #aiLogoBtn {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(107,107,255,.3), inset 0 0 12px rgba(107,107,255,.06);
+}
+#aiLogoBtn:hover { border-color: var(--accent); transform: scale(1.1); box-shadow: var(--glow-md); }
+#aiLogoBtn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+#aiLogoBtn::after {
+  content: '✏️'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; background: rgba(0,0,0,.6); opacity: 0; transition: opacity .15s; border-radius: 50%;
+}
+#aiLogoBtn:hover::after { opacity: 1; }
+
+#avatarBtn {
+  position: relative; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--border); cursor: pointer; overflow: hidden; padding: 0;
+  background: var(--accent2); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: border-color .2s, transform .2s, box-shadow .2s; flex-shrink: 0;
+}
+#avatarBtn:hover { border-color: var(--accent); transform: scale(1.08); box-shadow: var(--glow-sm); }
+#avatarBtn img { width: 100%; height: 100%; object-fit: cover; }
+#avatarBtn::after {
+  content: '✏️'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; background: rgba(0,0,0,.6); opacity: 0; transition: opacity .15s; border-radius: 50%;
+}
+#avatarBtn:hover::after { opacity: 1; }
+
+/* ── 消息区 ───────────────────────────────── */
+#messages {
+  flex: 1; overflow-y: auto;
+  padding: 24px 0 12px; scroll-behavior: smooth;
+}
+#messages::-webkit-scrollbar { width: 4px; }
+#messages::-webkit-scrollbar-track { background: transparent; }
+#messages::-webkit-scrollbar-thumb { background: rgba(107,107,255,.2); border-radius: 4px; }
+#messages::-webkit-scrollbar-thumb:hover { background: rgba(107,107,255,.45); }
+[data-theme="light"] #messages::-webkit-scrollbar-thumb { background: rgba(107,107,255,.18); }
+[data-theme="light"] #messages::-webkit-scrollbar-thumb:hover { background: rgba(107,107,255,.38); }
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.message {
+  display: flex; gap: 14px;
+  padding: 5px 28px;
+  max-width: 960px; margin: 0 auto; width: 100%;
+  animation: msg-in .28s cubic-bezier(.4,0,.2,1) both;
+}
+.message + .message { margin-top: 12px; }
+.message.ai + .message.user { margin-top: 28px; }
+.message.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; margin-top: 3px;
+  overflow: hidden; transition: transform .2s;
+}
+.avatar:hover { transform: scale(1.06); }
+.avatar.is-image { font-size: 0; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.message.user .avatar {
+  background: linear-gradient(135deg, var(--accent2), #6d28d9);
+  border: 2px solid rgba(168,85,247,.5);
+  box-shadow: 0 0 14px rgba(168,85,247,.3);
+}
+.message.ai .avatar {
+  background: var(--surface2); border: 2px solid var(--border);
+}
+[data-theme="dark"] .message.ai .avatar {
+  border-color: rgba(107,107,255,.4);
+  box-shadow: 0 0 12px rgba(107,107,255,.18), inset 0 0 10px rgba(107,107,255,.06);
+}
+
+.bubble {
+  max-width: calc(100% - 52px);
+  padding: 13px 17px; border-radius: var(--radius);
+  line-height: 1.7; font-size: 14.5px; word-break: break-word;
+  font-family: "Inter", -apple-system, sans-serif;
+}
+.message.user .bubble {
+  background: rgba(26,26,50,.85);
+  border: 1px solid rgba(107,107,255,.22);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius) 4px var(--radius) var(--radius);
+  box-shadow: 0 4px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(107,107,255,.08);
+}
+[data-theme="light"] .message.user .bubble {
+  background: linear-gradient(135deg, rgba(219,234,254,.92) 0%, rgba(199,220,254,.85) 100%);
+  border-color: rgba(147,197,253,.6); box-shadow: 0 2px 16px rgba(107,107,255,.12);
+}
+.message.ai .bubble {
+  background: rgba(19,19,31,.6);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(107,107,255,.1);
+  border-radius: 4px var(--radius) var(--radius) var(--radius);
+  min-width: 60px; padding-bottom: 32px;
+  width: calc(100% - 96px);
+  border-left: 2px solid rgba(107,107,255,.55);
+  box-shadow: 0 4px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(107,107,255,.04);
+}
+[data-theme="light"] .message.ai .bubble {
+  background: rgba(255,255,255,.95);
+  border-color: rgba(197,211,240,.55);
+  border-left-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+.message.error .bubble {
+  background: var(--error-bg); border-color: rgba(255,68,102,.3);
+  color: var(--error); border-left: 2px solid var(--error);
+}
+
+.message.ai .bubble { position: relative; padding-bottom: 32px; }
+.bubble-actions {
+  position: absolute; bottom: 7px; right: 10px;
+  display: flex; gap: 5px; align-items: center;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.message.ai .bubble:hover .bubble-actions { opacity: 1; pointer-events: all; }
+.copy-btn, .tts-btn {
+  background: rgba(255,255,255,.05); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 9px; font-size: 11px;
+  color: var(--text-muted); cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; gap: 4px; line-height: 1.4;
+  backdrop-filter: blur(8px);
+}
+.copy-btn:hover, .tts-btn:hover {
+  color: var(--accent); border-color: rgba(107,107,255,.4);
+  background: rgba(107,107,255,.07);
+}
+.copy-btn.copied { color: #4ade80; border-color: rgba(74,222,128,.5); background: rgba(74,222,128,.08); }
+.tts-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+.tts-btn.playing { color: var(--accent); border-color: var(--accent); }
+.tts-btn.loading { opacity: .5; cursor: default; }
+
+.bubble h1,.bubble h2,.bubble h3,.bubble h4 { margin: 18px 0 8px; font-weight: 700; line-height: 1.3; letter-spacing: -.2px; }
+.bubble h1 { font-size: 19px; } .bubble h2 { font-size: 17px; } .bubble h3 { font-size: 15px; } .bubble h4 { font-size: 14px; }
+[data-theme="dark"] .bubble h1,[data-theme="dark"] .bubble h2 { color: #c4c4ff; }
+[data-theme="dark"] .bubble h3,[data-theme="dark"] .bubble h4 { color: var(--text); }
+[data-theme="light"] .bubble h1,[data-theme="light"] .bubble h2 { color: #1e3a5f; }
+.bubble p { margin-bottom: 11px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble ul,.bubble ol { padding-left: 22px; margin-bottom: 11px; }
+.bubble li { margin-bottom: 5px; line-height: 1.6; }
+
+.bubble .code-block { position: relative; margin: 12px 0; border-radius: 12px; overflow: hidden; }
+.bubble .code-lang {
+  position: absolute; top: 0; right: 0;
+  font-size: 10.5px; color: var(--accent);
+  background: var(--surface3); border-bottom: 1px solid var(--code-border); border-left: 1px solid var(--code-border);
+  padding: 3px 10px; border-radius: 0 11px 0 8px;
+  font-family: "JetBrains Mono","Fira Code",monospace;
+  user-select: none; pointer-events: none; letter-spacing: .5px;
+}
+.bubble pre {
+  background: var(--code-bg); border: 1px solid var(--code-border);
+  border-radius: 12px; overflow-x: auto; margin: 0;
+}
+[data-theme="dark"] .bubble pre {
+  border-left: 2px solid rgba(107,107,255,.3);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.6), -2px 0 16px rgba(107,107,255,.04);
+}
+.bubble pre code { font-size: 13px; padding: 16px 18px; display: block; font-family: "JetBrains Mono","Fira Code",monospace; line-height: 1.65; }
+.bubble code:not(pre code) {
+  background: var(--inline-code-bg); color: var(--inline-code-color);
+  padding: 2px 7px; border-radius: 5px; font-size: 12.5px;
+  font-family: "JetBrains Mono","Fira Code",monospace;
+  border: 1px solid rgba(192,132,252,.15);
+}
+
+.bubble table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13px; display: block; overflow-x: auto; border-radius: var(--radius-sm); overflow: hidden; }
+.bubble th,.bubble td { border: 1px solid var(--border); padding: 8px 15px; text-align: left; white-space: nowrap; }
+.bubble th { background: var(--surface3); font-weight: 600; color: var(--accent); font-size: 12px; letter-spacing: .3px; }
+.bubble tr:hover td { background: rgba(107,107,255,.04); }
+.bubble tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+
+.bubble a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(107,107,255,.3); transition: border-color .15s; }
+.bubble a:hover { border-bottom-color: var(--accent); text-shadow: 0 0 10px rgba(107,107,255,.4); }
+.bubble blockquote {
+  border-left: 3px solid var(--accent); padding: 8px 14px;
+  color: var(--text-muted); margin: 10px 0;
+  background: rgba(107,107,255,.04); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.bubble hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+.bubble .math-block { overflow-x: auto; padding: 10px 0; text-align: center; }
+.bubble .katex-display { margin: 0; }
+.bubble .katex { font-size: 1.05em; }
+
+.cursor {
+  display: inline-block; width: 2px; height: 1em;
+  background: var(--accent); vertical-align: text-bottom;
+  animation: blink .7s steps(1) infinite; box-shadow: 0 0 6px var(--accent);
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.thinking { display: flex; gap: 6px; align-items: center; padding: 6px 2px; }
+.thinking span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); animation: dot 1.5s ease-in-out infinite; box-shadow: 0 0 8px var(--accent);
+}
+.thinking span:nth-child(2) { animation-delay: .24s; background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+.thinking span:nth-child(3) { animation-delay: .48s; background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+@keyframes dot { 0%,80%,100% { transform:scale(.5);opacity:.2; } 40% { transform:scale(1.1);opacity:1; } }
+
+/* ── 欢迎页 ───────────────────────────────── */
+#welcome {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 28px 40px 20px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 45%, rgba(107,107,255,.07) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 28% at 50% 52%, rgba(107,107,255,.04) 0%, transparent 60%);
+}
+.welcome-logo {
+  font-size: 60px;
+  filter: drop-shadow(0 0 28px rgba(107,107,255,.6)) drop-shadow(0 0 60px rgba(107,107,255,.22));
+  animation: float 3.5s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-10px) scale(1.02); }
+}
+.welcome-title {
+  font-size: 28px; font-weight: 800;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  letter-spacing: 3px;
+}
+[data-theme="dark"] .welcome-title {
+  background: linear-gradient(135deg, #c4c4ff 0%, #6b6bff 40%, #a78bfa 80%, #c084fc 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(107,107,255,.45));
+}
+[data-theme="light"] .welcome-title { color: #1e3a5f; }
+.welcome-sub {
+  font-size: 13.5px; color: var(--text-muted); max-width: 440px; line-height: 1.75;
+  font-family: "Inter", sans-serif; letter-spacing: .15px;
+}
+
+/* 能力卡片网格 —— Bento Grid 2026 */
+.cap-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; margin-top: 16px; width: 100%; max-width: 880px;
+  pointer-events: all;
+}
+.cap-card {
+  background: rgba(19,19,31,.65);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(107,107,255,.1);
+  border-radius: var(--radius-lg); padding: 16px; text-align: left;
+  cursor: default; transition: border-color .25s cubic-bezier(.4,0,.2,1), background .25s, transform .25s;
+  position: relative; overflow: hidden;
+}
+[data-theme="dark"] .cap-card::before {
+  content: '';
+  position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(107,107,255,.35), transparent);
+  opacity: 0; transition: opacity .25s;
+}
+[data-theme="dark"] .cap-card:hover::before { opacity: 1; }
+[data-theme="light"] .cap-card {
+  background: rgba(255,255,255,.75); border-color: rgba(197,211,240,.55); box-shadow: var(--shadow-sm);
+}
+.cap-card:hover {
+  border-color: rgba(107,107,255,.38); background: rgba(26,26,50,.82); transform: translateY(-3px);
+}
+[data-theme="light"] .cap-card:hover {
+  background: rgba(255,255,255,.95);
+  box-shadow: 0 8px 28px rgba(107,107,255,.14); border-color: rgba(107,107,255,.3);
+}
+.cap-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cap-icon { font-size: 20px; }
+.cap-title { font-size: 13px; font-weight: 600; color: var(--text-bright); letter-spacing: .2px; }
+.cap-examples { display: flex; flex-direction: column; gap: 3px; }
+.cap-example {
+  font-size: 11.5px; color: var(--text-muted); padding: 5px 8px;
+  border-radius: 7px; cursor: pointer; transition: all .18s cubic-bezier(.4,0,.2,1);
+  border: 1px solid transparent; line-height: 1.45;
+}
+.cap-example:hover {
+  background: rgba(107,107,255,.09); color: var(--accent); border-color: rgba(107,107,255,.2);
+}
+[data-theme="light"] .cap-example:hover {
+  background: rgba(107,107,255,.07); border-color: rgba(107,107,255,.2);
+}
+.cap-example::before { content: '▸ '; opacity: .45; font-size: 10px; }
+
+/* ── 输入区 ───────────────────────────────── */
+#input-area {
+  padding: 6px 28px 22px; flex-shrink: 0;
+  background: linear-gradient(to top, var(--bg) 60%, transparent 100%);
+}
+.input-box {
+  max-width: 960px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end;
+  background: rgba(19,19,31,.94);
+  backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(107,107,255,.2);
+  border-radius: 26px; padding: 10px 10px 10px 22px;
+  transition: border-color .25s cubic-bezier(.4,0,.2,1), box-shadow .25s;
+  box-shadow: 0 8px 40px rgba(0,0,0,.5), 0 2px 10px rgba(0,0,0,.3),
+              inset 0 1px 0 rgba(255,255,255,.04), inset 0 -1px 0 rgba(0,0,0,.2);
+}
+[data-theme="light"] .input-box {
+  background: rgba(255,255,255,.9); border-color: rgba(197,211,240,.65);
+  box-shadow: 0 8px 32px rgba(107,107,255,.09), 0 2px 10px rgba(0,0,0,.07),
+              inset 0 1px 0 rgba(255,255,255,.8);
+}
+@keyframes border-glow {
+  0%,100% { box-shadow: var(--glow-sm), 0 8px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(107,107,255,.05); }
+  50%      { box-shadow: var(--glow-md), 0 8px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(107,107,255,.08); }
+}
+.input-box:focus-within {
+  border-color: rgba(107,107,255,.55);
+  animation: border-glow 2.5s ease-in-out infinite;
+}
+[data-theme="light"] .input-box:focus-within {
+  border-color: rgba(107,107,255,.5);
+  box-shadow: 0 0 0 3px rgba(107,107,255,.1), var(--shadow-md);
+  animation: none;
+}
+#userInput {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--text-bright); font-size: 14.5px; resize: none;
+  max-height: 160px; min-height: 24px; line-height: 1.55;
+  font-family: "Inter", -apple-system, sans-serif; letter-spacing: .1px;
+}
+#userInput::placeholder { color: var(--text-muted); }
+#sendBtn {
+  background: linear-gradient(135deg, #5a5aff, #4040e0);
+  border: none; border-radius: 50%;
+  width: 38px; height: 38px; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s cubic-bezier(.4,0,.2,1); color: #fff;
+  box-shadow: 0 0 18px rgba(107,107,255,.45), 0 4px 14px rgba(0,0,0,.35);
+}
+[data-theme="light"] #sendBtn {
+  background: linear-gradient(135deg, #5b5bef, #4747d8);
+  box-shadow: 0 4px 16px rgba(107,107,255,.4); color: #fff;
+}
+#sendBtn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7878ff, #5a5aff);
+  box-shadow: var(--glow-lg), 0 6px 20px rgba(0,0,0,.4); transform: scale(1.1);
+}
+[data-theme="light"] #sendBtn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4747d8, #3b3bcc);
+  box-shadow: 0 6px 24px rgba(107,107,255,.5);
+}
+#sendBtn:disabled { opacity: .2; cursor: not-allowed; box-shadow: none; transform: none; }
+#sendBtn svg { width: 15px; height: 15px; }
+
+#cancelBtn {
+  display: none; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(239,68,68,.15); color: #ef4444; flex-shrink: 0;
+  transition: background .2s, transform .15s;
+}
+#cancelBtn:hover { background: rgba(239,68,68,.3); transform: scale(1.08); }
+#cancelBtn svg { width: 14px; height: 14px; }
+
+/* ── 思考块 ──────────────────────────────────────────── */
+.think-block {
+  margin: -13px -17px 14px; border-radius: 4px var(--radius) 0 0;
+  overflow: hidden; border-bottom: 1px solid rgba(107,107,255,.13);
+  background: rgba(107,107,255,.04);
+}
+[data-theme="light"] .think-block {
+  background: rgba(107,107,255,.04); border-bottom-color: rgba(107,107,255,.18);
+}
+.think-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; cursor: pointer; font-size: 12px;
+  color: var(--text-muted); user-select: none;
+}
+.think-header:hover { color: var(--accent); }
+.think-toggle { margin-left: auto; font-size: 10px; transition: transform .2s; }
+.think-block.expanded .think-toggle { transform: rotate(90deg); }
+.think-body {
+  display: none; padding: 8px 14px 10px;
+  font-size: 12px; line-height: 1.6; color: var(--text-muted);
+  white-space: pre-wrap; word-break: break-word;
+  border-top: 1px solid rgba(107,107,255,.08);
+  max-height: 240px; overflow-y: auto;
+}
+.think-body::-webkit-scrollbar { width: 3px; }
+.think-body::-webkit-scrollbar-thumb { background: rgba(107,107,255,.2); border-radius: 2px; }
+.think-block.expanded .think-body { display: block; }
+
+.tool-dur {
+  font-size: 10px; color: var(--text-muted);
+  background: rgba(255,255,255,.06); border-radius: 3px;
+  padding: 1px 4px; margin-left: 4px; vertical-align: middle;
+}
+.input-hint {
+  max-width: 960px; margin: 7px auto 0; font-size: 11px; color: var(--text-subtle); text-align: center;
+  font-family: "Inter", sans-serif; letter-spacing: .2px; opacity: .8;
+}
+[data-theme="dark"] #modelLabel { color: rgba(107,107,255,.7); }
+
+/* ── Slash 命令弹窗 ─────────────────────────────── */
+#slash-popup {
+  position: absolute; bottom: calc(100% + 8px); left: 0; right: 0;
+  max-width: 960px; margin: 0 auto;
+  background: var(--surface);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-md);
+  overflow: hidden; z-index: 200; display: none;
+}
+[data-theme="dark"] #slash-popup {
+  background: rgba(19,19,31,.96);
+  border-color: rgba(107,107,255,.25);
+  box-shadow: var(--shadow-md), var(--glow-xs);
+}
+[data-theme="light"] #slash-popup {
+  background: #ffffff;
+  border-color: rgba(197,211,240,.8);
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
+}
+.slash-popup-header {
+  padding: 6px 14px; font-size: 11px; color: var(--text-muted);
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px;
+}
+#slash-popup-list { max-height: 260px; overflow-y: auto; }
+#slash-popup-list::-webkit-scrollbar { width: 3px; }
+#slash-popup-list::-webkit-scrollbar-thumb { background: rgba(107,107,255,.2); border-radius: 2px; }
+.slash-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; cursor: pointer; transition: background .15s cubic-bezier(.4,0,.2,1);
+}
+.slash-item:hover, .slash-item.active { background: rgba(107,107,255,.1); }
+.slash-item-icon {
+  width: 28px; height: 28px; border-radius: 6px; background: var(--surface3);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+}
+.slash-item.active .slash-item-icon { background: rgba(107,107,255,.15); }
+.slash-item-body { flex: 1; min-width: 0; }
+.slash-item-name { font-size: 13px; font-weight: 500; color: var(--text-bright); }
+.slash-item.active .slash-item-name { color: var(--accent); }
+.slash-item-desc { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.slash-item-badge { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: var(--surface3); color: var(--text-muted); }
+.slash-item-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.slash-dot-ok  { background: var(--success); }
+.slash-dot-err { background: var(--error); }
+.slash-dot-unk { background: var(--warn); }
+
+/* ── 头像编辑 Modal ──────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: var(--overlay);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; opacity: 0; pointer-events: none;
+  transition: opacity .2s; backdrop-filter: blur(6px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  width: 380px; padding: 26px; display: flex; flex-direction: column; gap: 20px;
+  transform: translateY(16px) scale(0.96);
+  transition: transform .26s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 28px 72px rgba(0,0,0,.55);
+}
+[data-theme="dark"] .modal {
+  border-color: rgba(107,107,255,.3); box-shadow: 0 28px 72px rgba(0,0,0,.75), var(--glow-md);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-weight: 700; font-size: 15px; font-family: "JetBrains Mono","Fira Code",monospace; letter-spacing: .8px; }
+[data-theme="dark"] .modal-title { color: var(--accent); }
+.modal-close {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 18px; line-height: 1;
+  padding: 2px 6px; border-radius: 6px; transition: all .15s;
+}
+.modal-close:hover { background: var(--surface2); color: var(--text); }
+
+.avatar-preview-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#avatarPreview {
+  width: 72px; height: 72px; border-radius: 50%; background: var(--accent2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; overflow: hidden; border: 2px solid var(--border); transition: box-shadow .2s;
+}
+[data-theme="dark"] #avatarPreview { border-color: var(--accent); box-shadow: var(--glow-md); }
+#avatarPreview img { width: 100%; height: 100%; object-fit: cover; }
+.preview-hint { font-size: 11px; color: var(--text-muted); }
+
+.divider { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 12px; }
+.divider::before,.divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.emoji-section { display: flex; flex-direction: column; gap: 10px; }
+.emoji-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.emoji-quick button {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 20px; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.emoji-quick button:hover { border-color: var(--accent); transform: scale(1.12); box-shadow: var(--glow-xs); }
+
+.input-row { display: flex; gap: 8px; align-items: center; }
+.emoji-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; color: var(--text);
+  font-size: 18px; outline: none; text-align: center; transition: border-color .15s;
+}
+.emoji-input:focus { border-color: var(--accent); box-shadow: var(--glow-xs); }
+.emoji-input::placeholder { font-size: 13px; color: var(--text-muted); }
+
+.upload-area {
+  border: 2px dashed var(--border); border-radius: 10px; padding: 16px;
+  text-align: center; cursor: pointer; transition: border-color .15s, background .15s;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.upload-area:hover { border-color: var(--accent); background: var(--surface2); box-shadow: var(--glow-xs); }
+.upload-area input[type="file"] { display: none; }
+.upload-icon { font-size: 24px; }
+.upload-label { font-size: 13px; color: var(--text-muted); }
+.upload-sub { font-size: 11px; color: var(--text-muted); opacity: .7; }
+
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; }
+.btn-cancel {
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  border-radius: 8px; padding: 8px 18px; cursor: pointer; font-size: 13px; transition: all .15s;
+}
+.btn-cancel:hover { background: var(--surface2); color: var(--text); }
+.btn-save {
+  background: var(--accent); border: none; color: #fff; border-radius: 8px;
+  padding: 8px 18px; cursor: pointer; font-size: 13px; font-weight: 700; transition: all .15s;
+  font-family: "JetBrains Mono","Fira Code",monospace; letter-spacing: .5px;
+}
+.btn-save:hover { background: var(--accent-hover); box-shadow: var(--glow-md); }
+
+/* ── 布局 ───────────────────────────────────── */
+.app-layout { flex: 1; display: flex; overflow: hidden; }
+
+/* ── 会话侧边栏 ───────────────────────────── */
+#sidebar {
+  width: 230px; flex-shrink: 0;
+  background: rgba(13,13,20,.8);
+  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-right: 1px solid rgba(107,107,255,.08);
+  display: flex; flex-direction: column;
+  transition: width .25s cubic-bezier(.4,0,.2,1); overflow: hidden;
+}
+[data-theme="light"] #sidebar {
+  background: rgba(248,250,255,.88); border-right: 1px solid rgba(197,211,240,.5);
+  box-shadow: 2px 0 16px rgba(0,0,0,.04);
+}
+#sidebar.collapsed { width: 0; }
+.sidebar-header {
+  padding: 14px 14px 10px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.sidebar-title {
+  font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+  letter-spacing: 1.8px; text-transform: uppercase;
+  font-family: "JetBrains Mono","Fira Code",monospace;
+}
+.btn-new-session {
+  background: transparent; border: 1px solid rgba(107,107,255,.4); color: var(--accent);
+  border-radius: 7px; padding: 4px 11px; font-size: 12px; cursor: pointer;
+  transition: all .18s cubic-bezier(.4,0,.2,1); white-space: nowrap;
+  font-family: "Inter", sans-serif; font-weight: 500;
+}
+.btn-new-session:hover {
+  background: var(--accent); color: #fff; box-shadow: var(--glow-sm); border-color: var(--accent);
+}
+.session-list { flex: 1; overflow-y: auto; padding: 6px 5px; }
+.session-list::-webkit-scrollbar { width: 3px; }
+.session-list::-webkit-scrollbar-thumb { background: rgba(107,107,255,.15); border-radius: 2px; }
+.session-item {
+  padding: 9px 10px; border-radius: 9px; cursor: pointer;
+  margin-bottom: 2px; transition: all .18s cubic-bezier(.4,0,.2,1);
+  border: 1px solid transparent; border-left: 2px solid transparent;
+  display: flex; align-items: center; gap: 6px; position: relative;
+}
+.session-item:hover {
+  background: rgba(107,107,255,.07); border-left-color: rgba(107,107,255,.4);
+  border-color: rgba(107,107,255,.09);
+}
+[data-theme="light"] .session-item:hover { background: rgba(107,107,255,.06); border-left-color: rgba(107,107,255,.35); }
+.session-item.active {
+  background: rgba(107,107,255,.1); border-color: rgba(107,107,255,.14);
+  border-left-color: var(--accent); box-shadow: inset 2px 0 8px rgba(107,107,255,.06);
+}
+[data-theme="light"] .session-item.active {
+  background: rgba(107,107,255,.09); border-left-color: var(--accent); border-color: rgba(107,107,255,.12);
+}
+.session-item-info { flex: 1; min-width: 0; }
+.session-item-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; letter-spacing: .1px; }
+.session-item.active .session-item-title { color: var(--text-bright); }
+.session-item-meta { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+.session-delete-btn, .session-rename-btn {
+  flex-shrink: 0; opacity: 0; background: transparent; border: none;
+  color: var(--text-muted); cursor: pointer; padding: 3px 5px;
+  border-radius: 5px; font-size: 12px; line-height: 1; transition: all .12s;
+}
+.session-item:hover .session-delete-btn,
+.session-item:hover .session-rename-btn { opacity: 1; }
+.session-delete-btn:hover { color: var(--error); background: var(--error-bg); }
+.session-rename-btn:hover { color: var(--accent); background: var(--accent-dim); }
+
+.main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── 工具调用可视化 ───────────────────────── */
+.tool-call {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 4px 28px; max-width: 960px; margin: 1px auto; width: 100%;
+  animation: msg-in .18s cubic-bezier(.4,0,.2,1) both;
+}
+.tool-call-icon {
+  width: 20px; height: 20px; flex-shrink: 0; margin-top: 3px;
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+}
+.tool-call-body {
+  background: rgba(19,19,31,.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(107,107,255,.1); border-left: 2px solid rgba(107,107,255,.45);
+  border-radius: 9px; padding: 6px 13px; font-size: 12px;
+  color: var(--text-muted); font-family: "JetBrains Mono","Fira Code",monospace;
+  max-width: calc(100% - 30px); word-break: break-all;
+  cursor: pointer; transition: all .18s; line-height: 1.5;
+}
+[data-theme="light"] .tool-call-body {
+  background: rgba(248,252,255,.85); border-color: rgba(197,211,240,.6);
+  border-left-color: var(--accent); box-shadow: var(--shadow-sm);
+}
+.tool-call-body:hover { border-color: rgba(107,107,255,.35); color: var(--text); box-shadow: 0 0 16px rgba(107,107,255,.1); }
+.tool-call-body.expanded { color: var(--text); white-space: pre-wrap; }
+.tool-name { color: var(--accent); font-weight: 700; }
+.tool-call-body.running {
+  border-left-color: var(--warn); background: rgba(19,19,31,.7);
+  animation: running-pulse 1.4s ease-in-out infinite;
+}
+.tool-call-body.done  { border-left-color: var(--success); }
+.tool-call-body.error { border-left-color: var(--error); }
+@keyframes running-pulse {
+  0%,100% { border-left-color: var(--warn); box-shadow: none; }
+  50%      { border-left-color: #fbbf24; box-shadow: -2px 0 10px rgba(245,158,11,.3); }
+}
+
+/* ── ECharts 图표气泡 ────────────────────── */
+.chart-bubble { padding: 8px 24px; max-width: 900px; margin: 4px auto; width: 100%; }
+.chart-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 4px; position: relative; overflow: hidden;
+}
+[data-theme="dark"] .chart-wrap { box-shadow: var(--glow-xs), var(--shadow-md); border-color: rgba(107,107,255,.14); }
+.chart-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 2px; font-size: 11px; color: var(--text-muted); }
+.chart-toolbar-title { font-weight: 600; color: var(--accent); letter-spacing: .5px; }
+.chart-toolbar-btns { display: flex; gap: 6px; }
+.chart-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  border-radius: 5px; padding: 2px 8px; cursor: pointer; font-size: 11px; transition: all .15s;
+}
+.chart-btn:hover { background: var(--surface2); color: var(--accent); border-color: var(--accent); }
+.chart-canvas { width: 100%; height: 340px; }
+
+/* ── 人工确认气泡 ───────────────────────── */
+.confirm-bubble {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 6px 28px; max-width: 960px; margin: 4px auto; width: 100%;
+  animation: msg-in .2s cubic-bezier(.4,0,.2,1) both;
+}
+.confirm-body {
+  background: rgba(245,158,11,.06); border: 1px solid rgba(245,158,11,.35);
+  border-left: 3px solid #f59e0b; border-radius: var(--radius-sm);
+  padding: 12px 16px; font-size: 13px; flex: 1; box-shadow: 0 4px 20px rgba(245,158,11,.08);
+}
+.confirm-title { color: #f59e0b; font-weight: 700; margin-bottom: 5px; font-size: 13px; }
+.confirm-desc { color: var(--text-muted); font-size: 12px; font-family: "JetBrains Mono",monospace;
+                word-break: break-all; margin-bottom: 12px; white-space: pre-wrap; line-height: 1.5; }
+.confirm-btns { display: flex; gap: 8px; }
+.confirm-allow {
+  background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none;
+  border-radius: 7px; padding: 6px 18px; cursor: pointer; font-size: 13px;
+  font-weight: 600; transition: all .15s; box-shadow: 0 4px 12px rgba(22,163,74,.3);
+}
+.confirm-deny {
+  background: transparent; color: var(--error); border: 1px solid rgba(255,68,102,.4);
+  border-radius: 7px; padding: 6px 18px; cursor: pointer; font-size: 13px; transition: all .15s;
+}
+.confirm-allow:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(22,163,74,.4); }
+.confirm-deny:hover  { background: var(--error-bg); border-color: var(--error); }
+
+#imagePreviews {
+  display: flex; gap: 8px; flex-wrap: wrap; padding: 0 12px 6px; align-items: flex-end;
+}
+.img-preview-item {
+  position: relative; width: 72px; height: 72px; border-radius: 8px;
+  overflow: hidden; border: 1px solid var(--border); flex-shrink: 0;
+}
+.img-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+.img-preview-remove {
+  position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+  background: rgba(0,0,0,.7); color: #fff; border: none; border-radius: 50%;
+  font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+
+.btn-attach {
+  flex-shrink: 0; background: transparent; border: 1px solid var(--border);
+  color: var(--text-muted); cursor: pointer; font-size: 16px; font-weight: 700;
+  width: 30px; height: 30px; border-radius: 8px; transition: all .18s; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-attach:hover { color: var(--accent); border-color: var(--accent); background: var(--surface2); }
+
+.btn-mic {
+  flex-shrink: 0; background: transparent; border: none; color: var(--text-muted); cursor: pointer;
+  width: 36px; height: 36px; border-radius: 50%; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.btn-mic svg { width: 18px; height: 18px; transition: all .2s; }
+.btn-mic:hover { color: var(--accent); background: var(--surface2); }
+.btn-mic:hover svg { stroke: var(--accent); }
+.btn-mic.recording { color: #fff; background: #ff4466; animation: mic-pulse 1.2s ease-in-out infinite; }
+.btn-mic.loading { opacity: .5; cursor: default; }
+@keyframes mic-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,68,102,.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(255,68,102,0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── 文件下载卡片 ──────────────────────────────────────── */
+.file-card {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(19,19,31,.75); border: 1px solid rgba(107,107,255,.12);
+  border-radius: var(--radius); padding: 14px 18px; margin: 8px auto; max-width: 460px;
+  animation: msg-in .2s cubic-bezier(.4,0,.2,1) both;
+  box-shadow: var(--shadow-md); transition: border-color .2s, box-shadow .2s;
+}
+.file-card:hover { border-color: rgba(107,107,255,.3); box-shadow: var(--glow-xs), var(--shadow-md); }
+[data-theme="light"] .file-card { background: rgba(248,252,255,.92); border-color: #c7d2fe; box-shadow: var(--shadow-sm); }
+.file-card-icon { font-size: 2rem; flex-shrink: 0; line-height: 1; }
+.file-card-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.file-card-name {
+  font-size: .9rem; font-weight: 600; color: var(--text-bright);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px;
+  font-family: "Inter", sans-serif;
+}
+[data-theme="light"] .file-card-name { color: #1e293b; }
+.file-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.file-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 14px; border-radius: 7px; font-size: .82rem; font-weight: 500;
+  text-decoration: none; cursor: pointer; transition: all .18s cubic-bezier(.4,0,.2,1);
+}
+.file-btn:hover { transform: translateY(-1px); opacity: .9; }
+.file-btn-preview { background: rgba(107,107,255,.12); color: var(--accent); border: 1px solid rgba(107,107,255,.3); }
+.file-btn-preview:hover { background: rgba(107,107,255,.2); box-shadow: 0 4px 12px rgba(107,107,255,.2); }
+.file-btn-download { background: rgba(168,85,247,.12); color: #c084fc; border: 1px solid rgba(168,85,247,.3); }
+.file-btn-download:hover { background: rgba(168,85,247,.22); box-shadow: 0 4px 12px rgba(168,85,247,.2); }
+[data-theme="light"] .file-btn-preview  { background: rgba(107,107,255,.08); color: var(--accent); border-color: #a5b4fc; }
+[data-theme="light"] .file-btn-download { background: rgba(168,85,247,.08); color: #7c3aed; border-color: #c4b5fd; }
+
+.file-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  text-decoration: none; transition: all .15s; cursor: pointer; border: 1px solid; margin: 2px 4px 2px 0;
+}
+.file-link-preview { background: rgba(107,107,255,.08); border-color: var(--accent); color: var(--accent); }
+.file-link-preview:hover { background: rgba(107,107,255,.18); box-shadow: var(--glow-xs); }
+.file-link-download { background: rgba(168,85,247,.08); border-color: var(--accent2); color: var(--accent2); }
+.file-link-download:hover { background: rgba(168,85,247,.18); }
+[data-theme="light"] .file-link-preview  { background: rgba(107,107,255,.07); border-color: var(--accent); color: var(--accent); }
+[data-theme="light"] .file-link-download { background: rgba(168,85,247,.07); border-color: #7c3aed; color: #7c3aed; }
+
+.file-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--text); max-width: 220px;
+}
+.file-chip-icon { font-size: 14px; flex-shrink: 0; }
+.file-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-chip-remove { flex-shrink: 0; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 2px; line-height: 1; }
+.file-chip-remove:hover { color: var(--error); }
+
+#sidebarToggle {
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  border-radius: 6px; padding: 5px 8px; cursor: pointer; font-size: 14px; transition: all .15s; line-height: 1;
+}
+#sidebarToggle:hover { background: var(--surface2); color: var(--accent); border-color: var(--accent); box-shadow: var(--glow-xs); }
+
+/* ── 设置抽屉 ────────────────────────────── */
+.settings-section { display: flex; flex-direction: column; gap: 12px; }
+.settings-section-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--text-muted); text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.settings-field { display: flex; flex-direction: column; gap: 4px; }
+.settings-label { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.settings-label .restart-badge { font-size: 10px; background: rgba(255,100,0,.15); color: #ff8c00; border: 1px solid rgba(255,100,0,.3); border-radius: 4px; padding: 1px 5px; }
+.settings-input { width: 100%; padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; transition: border-color .2s; font-family: 'Courier New', monospace; }
+.settings-input:focus { border-color: var(--accent); }
+.settings-input[type="password"] { letter-spacing: .05em; }
+.settings-toggle-row { display: flex; align-items: center; justify-content: space-between; }
+.settings-toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.settings-toggle input { opacity: 0; width: 0; height: 0; }
+.settings-toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 22px; cursor: pointer; transition: background .2s; }
+.settings-toggle-slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .2s; }
+.settings-toggle input:checked + .settings-toggle-slider { background: var(--accent); }
+.settings-toggle input:checked + .settings-toggle-slider::before { transform: translateX(18px); }
+.settings-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.settings-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a3a1a; color: #4ade80; border: 1px solid #166534; border-radius: 8px; padding: 10px 20px; font-size: 13px; z-index: 2000; animation: fadeIn .2s ease; }
+.settings-toast.error { background: #3a1a1a; color: #f87171; border-color: #991b1b; }
+
+.settings-tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.settings-tab-btn { background: transparent; border: none; padding: 8px 14px; font-size: 13px; color: var(--text-muted); cursor: pointer; border-radius: 8px 8px 0 0; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s, background .15s; }
+.settings-tab-btn:hover { color: var(--text); background: var(--surface2); }
+.settings-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+[data-theme="dark"] .settings-tab-btn.active { text-shadow: 0 0 10px rgba(107,107,255,.45); }
+
+/* ── MCP 服务器卡片 ──────────────────────────────────── */
+.mcp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.mcp-add-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.mcp-add-btn:hover { background: var(--accent-hover); box-shadow: var(--glow-sm); }
+.mcp-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px; }
+.mcp-empty-icon { font-size: 36px; margin-bottom: 10px; opacity: .5; }
+.mcp-server-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s; }
+.mcp-server-card:hover { border-color: var(--accent); }
+[data-theme="dark"] .mcp-server-card:hover { box-shadow: var(--glow-xs); }
+.mcp-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mcp-card-info { flex: 1; min-width: 0; }
+.mcp-card-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcp-card-url { font-size: 11px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Courier New', monospace; }
+.mcp-card-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.mcp-card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.mcp-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mcp-status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mcp-type-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.mcp-type-badge.sse { background: rgba(107,107,255,.12); color: var(--accent); border: 1px solid rgba(107,107,255,.25); }
+.mcp-type-badge.stdio { background: rgba(168,85,247,.12); color: var(--accent2); border: 1px solid rgba(168,85,247,.25); }
+.mcp-status-badge { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.mcp-status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.mcp-status-badge.connected { background: rgba(74,222,128,.12); color: #4ade80; border: 1px solid rgba(74,222,128,.25); }
+.mcp-status-badge.connected::before { background: #4ade80; box-shadow: 0 0 4px #4ade80; }
+.mcp-status-badge.disconnected { background: rgba(100,116,139,.1); color: var(--text-muted); border: 1px solid var(--border); }
+.mcp-status-badge.disconnected::before { background: var(--text-muted); }
+.mcp-status-badge.error { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.25); }
+.mcp-status-badge.error::before { background: #f87171; box-shadow: 0 0 4px #f87171; }
+.mcp-status-badge.connecting { background: rgba(251,191,36,.1); color: #fbbf24; border: 1px solid rgba(251,191,36,.25); animation: pulse-badge .8s ease-in-out infinite; }
+.mcp-status-badge.connecting::before { background: #fbbf24; }
+@keyframes pulse-badge { 0%,100%{opacity:1} 50%{opacity:.5} }
+.mcp-tool-count { font-size: 11px; color: var(--text-muted); }
+.mcp-tool-count strong { color: var(--accent); }
+.mcp-icon-btn { background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); padding: 4px 8px; font-size: 11px; cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 3px; }
+.mcp-icon-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--surface); }
+.mcp-icon-btn.danger:hover { color: #f87171; border-color: #f87171; }
+.mcp-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.mcp-tools-popup { margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
+.mcp-tools-popup::-webkit-scrollbar { width: 3px; }
+.mcp-tools-popup::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+.mcp-tool-item { font-size: 12px; display: flex; flex-direction: column; gap: 1px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.mcp-tool-item:last-child { border-bottom: none; }
+.mcp-tool-name { color: var(--accent); font-family: 'Courier New', monospace; font-weight: 600; }
+.mcp-tool-desc { color: var(--text-muted); font-size: 11px; line-height: 1.3; }
+.mcp-form-card { background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+[data-theme="dark"] .mcp-form-card { box-shadow: var(--glow-sm); }
+.mcp-form-title { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+.mcp-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mcp-form-field { display: flex; flex-direction: column; gap: 4px; }
+.mcp-form-label { font-size: 12px; color: var(--text-muted); }
+.mcp-form-input { padding: 7px 9px; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; color: var(--text); font-size: 13px; outline: none; transition: border-color .2s; font-family: 'Courier New', monospace; width: 100%; }
+.mcp-form-input:focus { border-color: var(--accent); }
+.mcp-form-select { padding: 7px 9px; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; color: var(--text); font-size: 13px; outline: none; width: 100%; cursor: pointer; }
+.mcp-form-actions { display: flex; gap: 8px; }
+.mcp-form-save { flex: 1; padding: 8px; background: var(--accent); color: #fff; border: none; border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all .15s; }
+.mcp-form-save:hover { background: var(--accent-hover); }
+.mcp-form-cancel { padding: 8px 14px; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; font-size: 13px; cursor: pointer; }
+.mcp-form-cancel:hover { border-color: var(--accent); color: var(--accent); }
+.mcp-test-result { font-size: 11px; padding: 8px 10px; border-radius: 6px; line-height: 1.4; }
+.mcp-test-result.ok { background: rgba(74,222,128,.1); color: #4ade80; border: 1px solid rgba(74,222,128,.2); }
+.mcp-test-result.fail { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.2); }
+
+/* ── 工具执行抽屉 ────────────────────────────────────── */
+#tool-drawer {
+  position: fixed; top: 0; right: 0;
+  height: 100%; width: 380px; max-width: 45vw; z-index: 500;
+  background: rgba(13,13,20,.97);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 40px rgba(0,0,0,.6), -1px 0 0 rgba(107,107,255,.1);
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"] #tool-drawer { background: rgba(248,252,255,.95); box-shadow: -4px 0 24px rgba(0,0,0,.1); }
+#tool-drawer.open { transform: translateX(0); }
+.tool-drawer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.tool-drawer-title {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  letter-spacing: 1.2px; text-transform: uppercase;
+  font-family: "JetBrains Mono","Fira Code",monospace;
+  display: flex; align-items: center; gap: 6px;
+}
+.tool-drawer-close {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 15px; line-height: 1;
+  padding: 3px 6px; border-radius: 6px; transition: all .15s;
+}
+.tool-drawer-close:hover { background: var(--surface2); color: var(--text); }
+.tool-drawer-content { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.tool-drawer-content::-webkit-scrollbar { width: 3px; }
+.tool-drawer-content::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+.tool-drawer-empty {
+  text-align: center; color: var(--text-muted); font-size: 12px; padding: 40px 16px;
+  font-family: "JetBrains Mono","Fira Code",monospace; opacity: .5;
+}
+#tool-drawer-content .tool-call { padding: 3px 6px; max-width: 100%; margin: 0; }
+#tool-drawer-content .tool-call-body { max-width: calc(100% - 28px); font-size: 11px; }
+#toolDrawerBadge {
+  display: none; background: #f59e0b; color: #000;
+  border-radius: 9px; font-size: 9px; font-weight: 700;
+  padding: 1px 4px; margin-left: 2px; vertical-align: middle; line-height: 1.2;
+}
+#toolDrawerBadge.visible { display: inline; }
+
+.drop-overlay {
+  position: fixed; inset: 0; z-index: 950;
+  background: rgba(107,107,255,.06); border: 3px dashed var(--accent);
+  pointer-events: none; opacity: 0; transition: opacity .15s;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px; font-size: 22px; color: var(--accent);
+  font-family: "JetBrains Mono","Fira Code",monospace; letter-spacing: .5px;
+}
+.drop-overlay.active { opacity: 1; }
+[data-theme="light"] .drop-overlay { background: rgba(107,107,255,.05); }
+.drop-overlay-text { font-size: 14px; }
+
+#chatSearchBar {
+  flex-shrink: 0; background: var(--surface2); border-bottom: 1px solid var(--border);
+  padding: 6px 12px; display: none; gap: 8px; align-items: center;
+}
+#chatSearchBar.visible { display: flex; }
+#chatSearchInput {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 10px; color: var(--text); font-size: 13px; outline: none;
+}
+#chatSearchInput:focus { border-color: var(--accent); }
+.search-count { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.search-nav-btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+  border-radius: 5px; padding: 3px 8px; cursor: pointer; font-size: 12px; transition: all .12s;
+}
+.search-nav-btn:hover { color: var(--accent); border-color: var(--accent); }
+.search-close-btn {
+  background: transparent; border: none; color: var(--text-muted);
+  cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px;
+}
+.search-close-btn:hover { background: var(--surface); color: var(--text); }
+mark.search-highlight { background: rgba(245,158,11,.35); border-radius: 2px; color: inherit; }
+mark.search-highlight.current { background: rgba(107,107,255,.55); color: #fff; }
+
+.session-title-input {
+  background: var(--surface2); border: 1px solid var(--accent);
+  color: var(--text); border-radius: 4px; padding: 1px 6px;
+  font-size: 13px; width: 100%; outline: none;
+  box-shadow: 0 0 6px rgba(107,107,255,.2);
+}
+
+.code-copy-btn {
+  position: absolute; top: 5px; left: 8px;
+  background: var(--surface2); border: 1px solid var(--code-border);
+  color: var(--text-muted); border-radius: 5px; padding: 2px 8px;
+  font-size: 11px; cursor: pointer; transition: all .15s; z-index: 1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; opacity: 0;
+}
+.bubble .code-block:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+.code-copy-btn.copied { color: #4ade80; border-color: #4ade80; opacity: 1; }
+
+.token-count {
+  font-size: 10px; color: var(--text-muted); opacity: .65; margin-right: auto;
+  font-family: "JetBrains Mono","Fira Code",monospace; letter-spacing: .2px;
+}
+
+[data-theme="dark"] ::selection { background: rgba(107,107,255,.3); color: #fff; }
+[data-theme="light"] ::selection { background: rgba(107,107,255,.2); }
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (min-width: 1400px) {
+  .message, .tool-call, .confirm-bubble, .chart-bubble { max-width: 1040px; }
+  .input-box { max-width: 1040px; }
+  .input-hint { max-width: 1040px; }
+}
+
+@media (max-width: 700px) {
+  .message, .tool-call { padding: 5px 12px; }
+  #input-area { padding: 6px 12px 16px; }
+  .cap-grid { grid-template-columns: repeat(2, 1fr); }
+  #sidebar { width: 200px; }
+  .welcome-title { font-size: 22px; }
+}
+
+  </style>
+</head>
+
+<body>
+  <!-- 头部 -->
+  <header>
+    <div class="header-left">
+      <button id="sidebarToggle" onclick="toggleSidebar()" title="切换会话侧边栏">☰</button>
+      <button id="aiLogoBtn" onclick="openAvatarModal('ai')" title="自定义 AI 图标"></button>
+      <div>
+        <div class="title">Kayi</div>
+<!--        <div class="subtitle">个人助手 · Tool-Use · Skill System</div>-->
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon" id="exportBtn" onclick="exportSession()" title="导出为 Markdown" style="display:none">📥</button>
+      <a class="btn-icon" href="/changelog.html" target="_blank" title="版本记录" style="text-decoration:none;font-size:16px;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;">📋</a>
+      <button class="btn-icon" id="toolDrawerBtn" onclick="toggleToolDrawer()" title="工具执行面板">🔧<span id="toolDrawerBadge"></span></button>
+      <button class="btn-icon" id="searchBtn" onclick="toggleSearch()" title="搜索聊天内容 (Ctrl+F)">🔍</button>
+      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+      <button class="btn-icon" id="settingsBtn" onclick="openSettings()" title="设置">⚙️</button>
+<!--      <button class="btn-icon" onclick="clearSession()">🗑 清空</button>-->
+      <button id="avatarBtn" onclick="openAvatarModal()" title="自定义头像"></button>
+    </div>
+  </header>
+
+  <!-- 主布局：侧边栏 + 聊天区 -->
+  <div class="app-layout">
+
+    <!-- 会话侧边栏 -->
+    <div id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">会话历史</span>
+        <button class="btn-new-session" onclick="newSession()">+ 新建</button>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </div>
+
+    <!-- 聊天主区 -->
+    <div class="main-area">
+      <!-- 聊天内搜索栏（在 messages 外，不被 innerHTML='' 销毁） -->
+      <div id="chatSearchBar">
+        <input id="chatSearchInput" placeholder="搜索聊天内容…" autocomplete="off" />
+        <span class="search-count" id="searchCount"></span>
+        <button class="search-nav-btn" onclick="searchNav(-1)" title="上一个">↑</button>
+        <button class="search-nav-btn" onclick="searchNav(1)" title="下一个">↓</button>
+        <button class="search-close-btn" onclick="closeSearch()" title="关闭">✕</button>
+      </div>
+      <!-- 消息区 -->
+      <div id="messages">
+        <div id="welcome">
+          <div class="welcome-logo">✨</div>
+          <div class="welcome-title">你好，我是 Kayi</div>
+          <div class="welcome-sub">你的个人 AI 助手，可操控本机、读写文件、搜索网络、分析文档……</div>
+          <div class="cap-grid">
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">🖥️</span><span class="cap-title">操控本机</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">查询本机 CPU、内存占用情况</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">列出桌面上所有文件并按大小排序</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">帮我写一个定时清理临时文件的脚本</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">🗄️</span><span class="cap-title">数据库查询</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">查询数据库中用户表的前 10 条记录</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">统计各状态订单数量并生成报表</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">找出最近 7 天注册的新用户</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">🔍</span><span class="cap-title">网络搜索</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">搜索 Spring AI 1.0 的最新特性</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">查一下今天的热点新闻并汇总</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">帮我调研一下国内主流 AI 搜索 API</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">📄</span><span class="cap-title">文档 · 多模态</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">上传 PDF，帮我总结关键内容</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">识别图片中的文字并翻译成中文</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">读取 Excel 表格并生成分析报告</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">💻</span><span class="cap-title">代码执行</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">用 Python 抓取网页数据并可视化</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">写一个快速排序并验证正确性</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">分析这段代码的时间复杂度</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">📊</span><span class="cap-title">文件生成</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">做一个 8 页的年度总结 PPT，包含业绩回顾和 2025 计划</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">把这份数据整理成 Excel 表格</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">写一篇技术文档并导出为 Word</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">🎨</span><span class="cap-title">PPT 生成</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">帮我做一个产品发布会演示文稿，10 页左右</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">做一份 AI 技术培训课件，包含原理讲解和实战案例</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">把刚才的分析结果整理成汇报 PPT</div>
+              </div>
+            </div>
+
+            <div class="cap-card">
+              <div class="cap-card-header"><span class="cap-icon">🔌</span><span class="cap-title">MCP 生态</span></div>
+              <div class="cap-examples">
+                <div class="cap-example" onclick="sendSuggestion(this)">用高德地图查一下从北京到青岛的驾车路线</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">帮我搜一下附近的星巴克，列出地址和距离</div>
+                <div class="cap-example" onclick="sendSuggestion(this)">查询今天北京到上海的高铁票余票情况</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 输入区 -->
+      <div id="input-area" style="position:relative;">
+        <!-- Slash 命令弹窗 -->
+        <div id="slash-popup" style="display:none;">
+          <div class="slash-popup-header" id="slash-popup-header"></div>
+          <div id="slash-popup-list"></div>
+        </div>
+        <!-- 图片预览区（有图时显示） -->
+        <div id="imagePreviews"></div>
+        <div class="input-box">
+          <!-- 附件按钮 -->
+          <button class="btn-attach" onclick="triggerFileUpload()" title="上传文件 / 图片">+</button>
+          <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(event)">
+          <textarea id="userInput" rows="1" placeholder="和 Kayi 说点什么… (Shift+Enter 换行，Enter 发送)"></textarea>
+          <button class="btn-mic" id="micBtn" onclick="toggleRecording()" title="语音输入">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="11" rx="3"/>
+              <path d="M5 10a7 7 0 0 0 14 0"/>
+              <line x1="12" y1="17" x2="12" y2="22"/>
+              <line x1="8" y1="22" x2="16" y2="22"/>
+            </svg>
+          </button>
+          <button id="sendBtn" onclick="sendMessage()" title="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+          <button id="cancelBtn" onclick="cancelTask()" title="停止生成">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="input-hint">流式输出 · 支持工具调用 · 支持粘贴图片 · <span id="modelLabel">连接中…</span></div>
+      </div>
+    </div><!-- /.main-area -->
+
+  </div><!-- /.app-layout -->
+
+  <!-- 头像编辑 Modal -->
+  <div class="modal-overlay" id="avatarModal" onclick="onOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="avatarModalTitle">自定义头像</span>
+        <button class="modal-close" onclick="closeAvatarModal()">✕</button>
+      </div>
+
+      <!-- 预览 -->
+      <div class="avatar-preview-wrap">
+        <div id="avatarPreview"></div>
+        <span class="preview-hint">预览效果</span>
+      </div>
+
+      <!-- Emoji 区 -->
+      <div class="emoji-section">
+        <div class="divider">选择 Emoji</div>
+        <div class="emoji-quick" id="emojiQuick">
+          <!-- 由 JS 填充 -->
+        </div>
+        <div class="input-row">
+          <input class="emoji-input" id="emojiInput" maxlength="4" placeholder="输入任意 emoji 或文字" />
+        </div>
+      </div>
+
+      <!-- 图片上传区 -->
+      <div class="emoji-section">
+        <div class="divider">或上传图片</div>
+        <label class="upload-area" for="avatarFileInput">
+          <span class="upload-icon">🖼️</span>
+          <span class="upload-label">点击选择图片</span>
+          <span class="upload-sub">JPG / PNG / GIF · 建议正方形</span>
+          <input type="file" id="avatarFileInput" accept="image/*" onchange="onFileSelected(event)" />
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeAvatarModal()">取消</button>
+        <button class="btn-save" onclick="saveAvatar()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 设置抽屉 ──────────────────────────────────────────── -->
+  <div id="settings-overlay" onclick="closeSettings()" style="display:none;position:fixed;inset:0;z-index:1000;background:var(--overlay);"></div>
+  <div id="settings-drawer" style="display:none;position:fixed;top:0;right:0;height:100%;width:480px;max-width:95vw;z-index:1001;background:var(--surface);border-left:1px solid var(--border);box-shadow:-4px 0 32px rgba(0,0,0,.4);flex-direction:column;transform:translateX(100%);transition:transform .3s ease;">
+    <!-- 抽屉头部 -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <span style="font-size:16px;font-weight:600;color:var(--text);">⚙️ 设置</span>
+      <button onclick="closeSettings()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:6px;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='none'">✕</button>
+    </div>
+    <!-- Tab 导航 -->
+    <div class="settings-tabs" style="flex-shrink:0;">
+      <button class="settings-tab-btn active" id="tab-general" onclick="switchSettingsTab('general')">通用设置</button>
+      <button class="settings-tab-btn" id="tab-mcp" onclick="switchSettingsTab('mcp')">🔌 MCP 管理</button>
+      <button class="settings-tab-btn" id="tab-skills" onclick="switchSettingsTab('skills')">🧩 Skills</button>
+    </div>
+    <!-- Tab 内容体 -->
+    <div id="settings-body" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:20px;">
+      <!-- 动态渲染 -->
+    </div>
+    <!-- 底部操作（通用设置 tab 专用） -->
+    <div id="settings-footer" style="padding:16px 20px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;">
+      <button id="settings-save-btn" onclick="saveSettings()" style="flex:1;padding:10px;background:var(--accent);color:#000;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px;">保存设置</button>
+      <button onclick="closeSettings()" style="padding:10px 16px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px;">关闭</button>
+    </div>
+  </div>
+
+  <!-- ── 拖拽上传遮罩 ─────────────────────────────────────────── -->
+  <div class="drop-overlay" id="dropOverlay">
+    <span>📎</span>
+    <span class="drop-overlay-text">松开鼠标以上传文件</span>
+  </div>
+
+  <!-- ── 工具执行抽屉 ─────────────────────────────────────────── -->
+  <div id="tool-drawer">
+    <div class="tool-drawer-header">
+      <span class="tool-drawer-title">
+        <span id="tool-drawer-spin" style="display:inline-block;">⚙️</span>
+        工具执行
+        <span id="tool-drawer-count" style="font-size:10px;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;margin-left:2px;"></span>
+      </span>
+      <button class="tool-drawer-close" onclick="closeToolDrawer()" title="关闭">✕</button>
+    </div>
+    <div class="tool-drawer-content" id="tool-drawer-content">
+      <div class="tool-drawer-empty" id="tool-drawer-empty">暂无工具调用</div>
+    </div>
+  </div>
+
+  <script>
+    // ── marked 配置 ───────────────────────────────────────────
+    marked.setOptions({ breaks: true, gfm: true });
+    const renderer = new marked.Renderer();
+
+    // marked v12 将 code renderer 入参改为 token 对象 {text, lang, escaped}
+    renderer.code = function(token) {
+      const codeText = typeof token === 'object' ? (token.text ?? String(token)) : String(token);
+      const lang     = (typeof token === 'object' ? token.lang : '') || '';
+      const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+      let highlighted;
+      try {
+        highlighted = hljs.highlight(codeText, { language }).value;
+      } catch {
+        highlighted = codeText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+      const langLabel = lang ? `<span class="code-lang">${lang}</span>` : '';
+      const copyBtn = `<button class="code-copy-btn" onclick="copyCodeBlock(this)" title="复制代码">复制</button>`;
+      return `<div class="code-block">${langLabel}${copyBtn}<pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
+    };
+
+    // 自定义链接渲染：/api/file/ 链接渲染为下载链接，其他链接新标签打开
+    renderer.link = function(token) {
+      const href = token.href || '';
+      const text = token.text || href;
+      if (href.startsWith('/api/file/')) {
+        return `<a class="file-link file-link-download" href="${href}" download rel="noopener">⬇️ ${text}</a>`;
+      }
+      return `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+    };
+
+    marked.use({ renderer });
+
+    // ── renderMarkdown：先处理数学公式，再交给 marked ──────────
+    function renderMarkdown(text) {
+      // 占位符替换：保护公式不被 marked 解析
+      const mathBlocks = [];
+      let processed = text
+        // 块级公式 $$...$$
+        .replace(/\$\$([\s\S]+?)\$\$/g, (_, math) => {
+          const idx = mathBlocks.length;
+          try {
+            mathBlocks.push(`<div class="math-block">${katex.renderToString(math.trim(), { displayMode: true, throwOnError: false })}</div>`);
+          } catch {
+            mathBlocks.push(`<div class="math-block">$$${math}$$</div>`);
+          }
+          return `\x00MATH${idx}\x00`;
+        })
+        // 行内公式 $...$（不跨行）
+        .replace(/\$([^\$\n]+?)\$/g, (_, math) => {
+          const idx = mathBlocks.length;
+          try {
+            mathBlocks.push(katex.renderToString(math, { throwOnError: false }));
+          } catch {
+            mathBlocks.push(`$${math}$`);
+          }
+          return `\x00MATH${idx}\x00`;
+        });
+
+      // marked 渲染
+      let html = marked.parse(processed);
+
+      // 还原数学公式
+      html = html.replace(/\x00MATH(\d+)\x00/g, (_, i) => mathBlocks[+i] ?? '');
+      return html;
+    }
+
+    // ── 主题 ──────────────────────────────────────────────────
+    const THEME_KEY = 'kayi-theme';
+    const htmlEl   = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const hljsDark  = document.getElementById('hljs-theme-dark');
+    const hljsLight = document.getElementById('hljs-theme-light');
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      if (theme === 'light') {
+        hljsDark.disabled = true; hljsLight.disabled = false;
+        themeBtn.textContent = '☀️'; themeBtn.title = '切换到暗色';
+      } else {
+        hljsDark.disabled = false; hljsLight.disabled = true;
+        themeBtn.textContent = '🌙'; themeBtn.title = '切换到亮色';
+      }
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    function toggleTheme() {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      // 重绘所有图表以适配新主题
+      if (typeof reRenderChartsForTheme === 'function') reRenderChartsForTheme(next === 'dark');
+    }
+
+    // ── 头像系统 ──────────────────────────────────────────────
+    const AVATAR_KEY    = 'kayi-avatar';
+    const AI_AVATAR_KEY = 'kayi-ai-avatar';
+    const QUICK_EMOJIS  = ['😊','😎','🐱','🦊','🐼','🦄','🐸','🍀','🌈','⚡','🔥','💎','🎯','🚀','🧠','👾'];
+    const AI_EMOJIS     = ['✨','🤖','🧠','🦾','💡','🌟','🎯','🔮','⚡','🚀','💎','🌈','🎪','🦉','🐉','🌀'];
+
+    let userAvatar = { type: 'emoji', value: '👤' };
+    let aiAvatar   = { type: 'emoji', value: '✨' };
+    let pendingAvatar  = null;
+    let avatarEditMode = 'user'; // 'user' | 'ai'
+
+    // 初始化：从 localStorage 读取
+    (function initAvatars() {
+      try {
+        const u = JSON.parse(localStorage.getItem(AVATAR_KEY));
+        if (u && u.type && u.value) userAvatar = u;
+      } catch {}
+      try {
+        const a = JSON.parse(localStorage.getItem(AI_AVATAR_KEY));
+        if (a && a.type && a.value) aiAvatar = a;
+      } catch {}
+      renderAvatarBtn();
+      renderAiLogoBtn();
+    })();
+
+    // 渲染用户头像按钮（右上角）
+    function renderAvatarBtn() {
+      const btn = document.getElementById('avatarBtn');
+      if (userAvatar.type === 'image') {
+        btn.innerHTML = `<img src="${userAvatar.value}" alt="avatar" />`;
+        btn.style.background = 'transparent';
+      } else {
+        btn.innerHTML = userAvatar.value;
+        btn.style.background = '';
+      }
+    }
+
+    // 渲染 AI 图标按钮（左上角 logo 区）
+    function renderAiLogoBtn() {
+      const btn = document.getElementById('aiLogoBtn');
+      if (aiAvatar.type === 'image') {
+        btn.innerHTML = `<img src="${aiAvatar.value}" alt="ai" />`;
+        btn.style.fontSize = '0';
+      } else {
+        btn.innerHTML = aiAvatar.value;
+        btn.style.fontSize = '';
+      }
+    }
+
+    // 构建消息中的用户头像 DOM
+    function createUserAvatarEl() {
+      const div = document.createElement('div');
+      if (userAvatar.type === 'image') {
+        div.className = 'avatar is-image';
+        div.innerHTML = `<img src="${userAvatar.value}" alt="avatar" />`;
+      } else {
+        div.className = 'avatar';
+        div.textContent = userAvatar.value;
+      }
+      return div;
+    }
+
+    // 构建消息中的 AI 头像 DOM
+    function createAiAvatarEl() {
+      const div = document.createElement('div');
+      if (aiAvatar.type === 'image') {
+        div.className = 'avatar is-image';
+        div.innerHTML = `<img src="${aiAvatar.value}" alt="ai" />`;
+      } else {
+        div.className = 'avatar';
+        div.textContent = aiAvatar.value;
+      }
+      return div;
+    }
+
+    // ── Modal 逻辑（支持 user / ai 两种模式）────────────────────
+    function openAvatarModal(mode = 'user') {
+      avatarEditMode = mode;
+      const isAi = mode === 'ai';
+
+      // 切换标题
+      document.getElementById('avatarModalTitle').textContent =
+        isAi ? '自定义 AI 图标' : '自定义头像';
+
+      // 初始化快捷 Emoji（根据模式显示不同 emoji 集）
+      const quickWrap = document.getElementById('emojiQuick');
+      quickWrap.innerHTML = '';
+      const emojis = isAi ? AI_EMOJIS : QUICK_EMOJIS;
+      emojis.forEach(e => {
+        const btn = document.createElement('button');
+        btn.textContent = e;
+        btn.title = e;
+        btn.onclick = () => selectEmoji(e);
+        quickWrap.appendChild(btn);
+      });
+
+      // 重置 pending 为当前头像
+      const current = isAi ? aiAvatar : userAvatar;
+      pendingAvatar = { ...current };
+
+      // 回填 emoji input
+      const defaultEmoji = isAi ? '✨' : '👤';
+      document.getElementById('emojiInput').value =
+        current.type === 'emoji' ? current.value : '';
+      document.getElementById('emojiInput').placeholder =
+        isAi ? '输入任意 emoji 或文字' : '输入任意 emoji 或文字';
+
+      refreshPreview();
+      document.getElementById('avatarModal').classList.add('open');
+    }
+
+    function closeAvatarModal() {
+      document.getElementById('avatarModal').classList.remove('open');
+      pendingAvatar = null;
+    }
+
+    function onOverlayClick(e) {
+      if (e.target === document.getElementById('avatarModal')) closeAvatarModal();
+    }
+
+    function selectEmoji(emoji) {
+      document.getElementById('emojiInput').value = emoji;
+      pendingAvatar = { type: 'emoji', value: emoji };
+      refreshPreview();
+    }
+
+    document.getElementById('emojiInput').addEventListener('input', function() {
+      const defaultVal = avatarEditMode === 'ai' ? '✨' : '👤';
+      const val = this.value.trim() || defaultVal;
+      pendingAvatar = { type: 'emoji', value: val };
+      refreshPreview();
+    });
+
+    function onFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pendingAvatar = { type: 'image', value: ev.target.result };
+        document.getElementById('emojiInput').value = '';
+        refreshPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function refreshPreview() {
+      const preview = document.getElementById('avatarPreview');
+      if (!pendingAvatar) return;
+      if (pendingAvatar.type === 'image') {
+        preview.innerHTML = `<img src="${pendingAvatar.value}" alt="preview" />`;
+        preview.style.background = 'transparent';
+        preview.style.fontSize = '0';
+      } else {
+        preview.innerHTML = pendingAvatar.value;
+        preview.style.background = '';
+        preview.style.fontSize = '';
+      }
+    }
+
+    // 保存头像（按模式分别存储）
+    function saveAvatar() {
+      if (pendingAvatar) {
+        const emojiVal = document.getElementById('emojiInput').value.trim();
+        if (emojiVal && pendingAvatar.type !== 'image') {
+          pendingAvatar = { type: 'emoji', value: emojiVal };
+        }
+        if (avatarEditMode === 'ai') {
+          aiAvatar = { ...pendingAvatar };
+          localStorage.setItem(AI_AVATAR_KEY, JSON.stringify(aiAvatar));
+          renderAiLogoBtn();
+        } else {
+          userAvatar = { ...pendingAvatar };
+          localStorage.setItem(AVATAR_KEY, JSON.stringify(userAvatar));
+          renderAvatarBtn();
+        }
+      }
+      closeAvatarModal();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAvatarModal();
+    });
+
+    // ── 会话状态 ──────────────────────────────────────────────
+    let sessionId = null;
+    let isStreaming = false;
+    let currentAiBubble = null;   // AI 回答气泡（外层 .bubble 元素）
+    let currentAnswerDiv = null;  // 气泡内答案容器（.answer-body），tokens 写入此处
+    let currentRawText = '';
+    let pendingFileCards = [];  // file_ready 事件积累的卡片数据，done 时统一追加到 AI 消息后面
+
+    // ── 工具调用追踪 ──────────────────────────────────────────
+    let currentToolDiv = null;   // 当前正在执行的工具气泡（工具串行，一次最多一个）
+
+    // ── 图片附件状态 ──────────────────────────────────────────
+    // 每次发送只支持一张图片（inline base64）；多文件走文件上传路径
+    let pendingImageBase64 = null;
+    let pendingImageMimeType = null;
+    // 已上传的非图片文件列表 [{name, path}]
+    let pendingFiles = [];
+
+    const messagesEl   = document.getElementById('messages');
+    const welcomeEl    = document.getElementById('welcome');
+    const inputEl      = document.getElementById('userInput');
+    const sendBtn      = document.getElementById('sendBtn');
+
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + 'px';
+      handleSlashInput();
+    });
+    inputEl.addEventListener('keydown', e => {
+      if (slashPopupVisible()) {
+        if (e.key === 'ArrowDown')  { e.preventDefault(); slashMove(1);  return; }
+        if (e.key === 'ArrowUp')    { e.preventDefault(); slashMove(-1); return; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); slashConfirm(); return; }
+        if (e.key === 'Escape')     { e.preventDefault(); hideSlashPopup(); return; }
+      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    // ── Slash 命令系统 ────────────────────────────────────────
+    const SLASH_POPUP     = document.getElementById('slash-popup');
+    const SLASH_HEADER    = document.getElementById('slash-popup-header');
+    const SLASH_LIST      = document.getElementById('slash-popup-list');
+
+    const SLASH_CMDS = [
+      { id: 'mcp',    icon: '🔌', label: '/mcp',    desc: '选择 MCP 服务器，限定工具范围' },
+      { id: 'skills', icon: '🧩', label: '/skills', desc: '选择 Skill，注入专项指令' },
+    ];
+
+    let slashPhase      = null;  // null | 'commands' | 'mcp' | 'skills'
+    let slashOriginPos  = -1;    // '/' 字符的位置，从触发起就固定，不再变动（用于最终插入）
+    let slashFilterPos  = -1;    // 二级列表加载完成后光标位置，用于过滤输入的起点
+    let slashItems      = [];
+    let slashActiveIdx  = 0;
+    let slashLevel2AllItems = [];
+
+    function slashPopupVisible() { return SLASH_POPUP.style.display !== 'none'; }
+
+    function showSlashPopup() { SLASH_POPUP.style.display = 'block'; }
+
+    function hideSlashPopup() {
+      SLASH_POPUP.style.display = 'none';
+      slashPhase = null; slashOriginPos = -1; slashFilterPos = -1;
+      slashItems = []; slashActiveIdx = 0; slashLevel2AllItems = [];
+    }
+
+    function renderSlashItems(items) {
+      slashItems = items; slashActiveIdx = 0;
+      SLASH_LIST.innerHTML = '';
+      items.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'slash-item' + (i === 0 ? ' active' : '');
+        div.dataset.idx = i;
+        div.innerHTML = item._html;
+        div.addEventListener('mousedown', ev => { ev.preventDefault(); slashActiveIdx = i; slashConfirm(); });
+        SLASH_LIST.appendChild(div);
+      });
+    }
+
+    function slashMove(delta) {
+      const items = SLASH_LIST.querySelectorAll('.slash-item');
+      if (!items.length) return;
+      items[slashActiveIdx].classList.remove('active');
+      slashActiveIdx = (slashActiveIdx + delta + items.length) % items.length;
+      items[slashActiveIdx].classList.add('active');
+      items[slashActiveIdx].scrollIntoView({ block: 'nearest' });
+    }
+
+    function slashConfirm() {
+      const item = slashItems[slashActiveIdx];
+      if (!item) { hideSlashPopup(); return; }
+      if (slashPhase === 'commands') {
+        // 选中一级命令，进入二级列表；slashOriginPos 保持不变
+        slashPhase = item.id;
+        fetchSlashLevel2(item.id);
+      } else {
+        // 二级选中：用 slashOriginPos 替换从 / 到当前光标的所有内容
+        const val   = inputEl.value;
+        const start = slashOriginPos;            // '/' 的位置，固定不变
+        const end   = inputEl.selectionStart;
+        const tag   = (slashPhase === 'mcp' ? '@mcp:' : '@skill:') + item.id + ' ';
+        inputEl.value = val.slice(0, start) + tag + val.slice(end);
+        const newPos = start + tag.length;
+        inputEl.setSelectionRange(newPos, newPos);
+        inputEl.focus();
+        inputEl.style.height = 'auto';
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + 'px';
+        hideSlashPopup();
+      }
+    }
+
+    function handleSlashInput() {
+      const val = inputEl.value;
+      const pos = inputEl.selectionStart;
+
+      if (slashPhase === 'mcp' || slashPhase === 'skills') {
+        // 已在二级：用 slashFilterPos 为起点截取用户后续输入用于过滤
+        if (slashFilterPos >= 0) {
+          const typed = val.slice(slashFilterPos, pos).toLowerCase();
+          filterSlashLevel2(typed);
+        }
+        return;
+      }
+
+      // 检测是否刚触发了 /（光标前一个字符是 /，且其前面是行首或空格）
+      const ch = val[pos - 1];
+      if (ch === '/') {
+        const prev = pos >= 2 ? val[pos - 2] : null;
+        if (prev === null || prev === '\n' || prev === ' ') {
+          slashPhase = 'commands';
+          slashOriginPos = pos - 1;   // 记录 '/' 的位置，之后不再修改
+          SLASH_HEADER.textContent = '⌨️  斜杠命令';
+          renderSlashItems(SLASH_CMDS.map(c => ({
+            id: c.id,
+            _html: `<div class="slash-item-icon">${c.icon}</div>
+                    <div class="slash-item-body">
+                      <div class="slash-item-name">${c.label}</div>
+                      <div class="slash-item-desc">${c.desc}</div>
+                    </div>`
+          })));
+          showSlashPopup();
+          return;
+        }
+      }
+
+      // 在一级命令阶段：根据 / 后输入的内容过滤
+      if (slashPhase === 'commands') {
+        const typed = val.slice(slashOriginPos, pos).toLowerCase();
+        if (!typed.startsWith('/') || pos <= slashOriginPos) { hideSlashPopup(); return; }
+        const q = typed.slice(1);
+        const filtered = SLASH_CMDS.filter(c => c.id.startsWith(q) || c.label.startsWith('/' + q));
+        if (!filtered.length) { hideSlashPopup(); return; }
+        renderSlashItems(filtered.map(c => ({
+          id: c.id,
+          _html: `<div class="slash-item-icon">${c.icon}</div>
+                  <div class="slash-item-body">
+                    <div class="slash-item-name">${c.label}</div>
+                    <div class="slash-item-desc">${c.desc}</div>
+                  </div>`
+        })));
+      }
+    }
+
+    function fetchSlashLevel2(type) {
+      SLASH_HEADER.textContent = type === 'mcp' ? '🔌  MCP 服务器' : '🧩  Skills';
+      SLASH_LIST.innerHTML = '<div style="padding:10px 14px;font-size:12px;color:var(--text-muted);">加载中…</div>';
+      showSlashPopup();
+
+      const url = type === 'mcp' ? '/api/mcp/servers' : '/api/skills';
+      fetch(url)
+        .then(r => r.json())
+        .then(data => {
+          let items;
+          if (type === 'mcp') {
+            items = data.map(s => {
+              const st   = s.status || 'unknown';
+              const dot  = st === 'connected' ? 'slash-dot-ok' : st === 'error' ? 'slash-dot-err' : 'slash-dot-unk';
+              const tools = s.toolCount != null ? `${s.toolCount} 工具` : '';
+              return {
+                id: s.name,   // 用名称作为标识，后端按名称查找
+                name: s.name,
+                _html: `<div class="slash-item-icon">🔌</div>
+                        <div class="slash-item-body">
+                          <div class="slash-item-name">${escHtml(s.name)}</div>
+                          <div class="slash-item-desc">${escHtml(s.url || s.command || '')} ${tools ? '· ' + tools : ''}</div>
+                        </div>
+                        <span class="slash-item-dot ${dot}" title="${st}"></span>`
+              };
+            });
+          } else {
+            items = data
+              .filter(s => s.enabled !== false)
+              .map(s => ({
+                id: s.name,
+                name: s.name,
+                _html: `<div class="slash-item-icon">🧩</div>
+                        <div class="slash-item-body">
+                          <div class="slash-item-name">${escHtml(s.name)}</div>
+                          <div class="slash-item-desc">${escHtml(s.description || '')}</div>
+                        </div>
+                        <span class="slash-item-badge">${s.source || ''}</span>`
+              }));
+          }
+          if (!items.length) {
+            SLASH_LIST.innerHTML = `<div style="padding:10px 14px;font-size:12px;color:var(--text-muted);">暂无可用项目</div>`;
+            return;
+          }
+          // slashFilterPos：二级列表加载完成时的光标位置，用于后续输入的过滤起点
+          // 注意：不修改 slashOriginPos，它始终指向 '/' 的位置
+          slashFilterPos = inputEl.selectionStart;
+          renderSlashItems(items);
+          slashLevel2AllItems = items;
+        })
+        .catch(() => {
+          SLASH_LIST.innerHTML = `<div style="padding:10px 14px;font-size:12px;color:var(--error);">加载失败</div>`;
+        });
+    }
+
+    function filterSlashLevel2(typed) {
+      if (!slashLevel2AllItems.length) return;
+      const q = typed.toLowerCase();
+      const filtered = q ? slashLevel2AllItems.filter(i => i.name.toLowerCase().includes(q)) : slashLevel2AllItems;
+      if (!filtered.length) {
+        SLASH_LIST.innerHTML = `<div style="padding:10px 14px;font-size:12px;color:var(--text-muted);">无匹配</div>`;
+        slashItems = [];
+        return;
+      }
+      renderSlashItems(filtered);
+    }
+
+    // 点击输入框外部时关闭弹窗
+    document.addEventListener('mousedown', e => {
+      if (slashPopupVisible() && !SLASH_POPUP.contains(e.target) && e.target !== inputEl) {
+        hideSlashPopup();
+      }
+    });
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function sendSuggestion(el) { inputEl.value = el.textContent; sendMessage(); }
+
+    // ── 发送消息 ──────────────────────────────────────────────
+    function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text || isStreaming) return;
+
+      hideWelcome();
+      appendUserMessage(text, pendingImageBase64, pendingImageMimeType);
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      setStreaming(true);
+      currentToolDiv = null;
+      currentAiBubble = null;
+      currentAnswerDiv = null;
+      currentRawText = '';
+
+      const thinkingBubble = appendThinking();
+
+      // 将已上传的非图片文件路径追加到消息
+      let fullText = text;
+      if (pendingFiles.length > 0) {
+        const filePaths = pendingFiles.map(f => `[文件: ${f.name}]\n路径: ${f.path}`).join('\n');
+        fullText = text + '\n\n' + filePaths;
+        clearPendingFiles();
+      }
+      const body = { message: fullText, sessionId };
+      if (pendingImageBase64) {
+        body.imageBase64   = pendingImageBase64;
+        body.imageMimeType = pendingImageMimeType;
+      }
+      clearPendingImage();
+
+      fetch('/api/chat/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(response => {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        currentRawText = '';
+        currentAiBubble = null;
+        pendingFileCards = [];
+
+        function pump() {
+          reader.read().then(({ done, value }) => {
+            if (done) { pendingFileCards = []; finalizeAiMessage(thinkingBubble); setStreaming(false); return; }
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+            lines.forEach(l => processSSELine(l, thinkingBubble));
+            pump();
+          }).catch(err => {
+            thinkingBubble.remove(); appendError('连接中断：' + err.message); setStreaming(false);
+          });
+        }
+        pump();
+      }).catch(err => {
+        thinkingBubble.remove(); appendError('请求失败：' + err.message); setStreaming(false);
+      });
+    }
+
+    // ── SSE 解析 ──────────────────────────────────────────────
+    let sseEvent = '';
+    function processSSELine(line, thinkingBubble) {
+      if (line.startsWith('event:')) {
+        sseEvent = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        const raw = line.slice(5).trim();
+        if (sseEvent === 'session') {
+          try {
+            const p = JSON.parse(raw);
+            sessionId = p.sessionId;
+            if (exportBtn) exportBtn.style.display = '';
+            setTimeout(refreshSessionList, 500);
+          } catch {}
+
+        } else if (sseEvent === 'token') {
+          let token;
+          try { token = JSON.parse(raw); } catch { token = raw; }
+          if (!currentAiBubble) { thinkingBubble.remove(); currentAiBubble = appendAiBubble(); }
+          currentRawText += token;
+          (currentAnswerDiv || currentAiBubble).innerHTML = renderMarkdown(currentRawText) + '<span class="cursor"></span>';
+          scrollToBottom();
+
+        } else if (sseEvent === 'tool_start') {
+          // 工具开始：渲染一个"运行中"气泡
+          try {
+            const d = JSON.parse(raw);
+            currentToolDiv = appendToolCallRunning(d.tool, d.summary);
+          } catch {}
+
+        } else if (sseEvent === 'tool_think') {
+          // 思考推理：嵌入 AI 气泡顶部的可折叠推理块
+          try {
+            const d = JSON.parse(raw);
+            appendThinkBlock(d.summary, thinkingBubble);
+          } catch {}
+
+        } else if (sseEvent === 'tool_done') {
+          // 工具完成：更新气泡为"完成"状态（含耗时）
+          try {
+            const d = JSON.parse(raw);
+            if (currentToolDiv) { markToolCallDone(currentToolDiv, d.summary, d.durationMs || 0); currentToolDiv = null; }
+          } catch {}
+
+        } else if (sseEvent === 'file_ready') {
+          // 文件/图表已生成：缓存卡片数据，等 done 事件后追加到 AI 消息末尾
+          try {
+            const d = JSON.parse(raw);
+            pendingFileCards.push(d);
+          } catch(e) {
+            console.warn('[file_ready] 解析失败', e, raw);
+          }
+
+        } else if (sseEvent === 'confirmation_required') {
+          // 需要用户确认：渲染内联确认 UI，并禁用输入（已由 isStreaming 控制）
+          try {
+            const d = JSON.parse(raw);
+            appendConfirmationRequest(d.tool, d.summary);
+          } catch {}
+
+        } else if (sseEvent === 'chart') {
+          // ECharts 图表：payload 格式 {"option":{...}}，由 Jackson 序列化
+          try {
+            const d = JSON.parse(raw);
+            if (d && d.option) appendChartBubble(d.option);
+          } catch(e) {
+            console.warn('[Chart] chart 事件解析失败', e, raw);
+          }
+
+        } else if (sseEvent === 'error') {
+          thinkingBubble.remove(); appendError(raw);
+
+        } else if (sseEvent === 'cancelled') {
+          // 任务被用户主动中断
+          finalizeAiMessage(thinkingBubble);
+          setStreaming(false);
+          appendError('⏹ 已停止生成');
+
+        } else if (sseEvent === 'done') {
+          finalizeAiMessage(thinkingBubble); setStreaming(false);
+          setTimeout(refreshSessionList, 300);
+        }
+        sseEvent = '';
+      }
+    }
+
+    function finalizeAiMessage(thinkingBubble) {
+      thinkingBubble?.remove();
+      if (currentRawText) {
+        if (!currentAiBubble) { currentAiBubble = appendAiBubble(); }
+        (currentAnswerDiv || currentAiBubble).innerHTML = renderMarkdown(currentRawText);
+        addCopyBtn(currentAiBubble);
+        scrollToBottom();
+      }
+      // AI 消息结束后，按顺序插入所有文件卡片（保证在 AI 回复下方）
+      if (pendingFileCards.length > 0) {
+        pendingFileCards.forEach(d => appendFileCard(d));
+        pendingFileCards = [];
+      }
+      currentAiBubble = null; currentAnswerDiv = null; currentRawText = '';
+    }
+
+    function clearSession() {
+      if (sessionId) fetch('/api/session/' + sessionId, { method: 'DELETE' }).catch(() => {});
+      sessionId = null;
+      messagesEl.innerHTML = '';
+      messagesEl.appendChild(welcomeEl);
+      welcomeEl.style.display = 'flex';
+      refreshSessionList();
+    }
+
+    function newSession() {
+      // 只重置 UI，不删除旧会话（旧会话保留在磁盘）
+      sessionId = null;
+      messagesEl.innerHTML = '';
+      messagesEl.appendChild(welcomeEl);
+      welcomeEl.style.display = 'flex';
+      document.querySelectorAll('.session-item').forEach(el => el.classList.remove('active'));
+      clearToolDrawer();
+      closeToolDrawer();
+    }
+
+    function hideWelcome() { welcomeEl.style.display = 'none'; }
+    const cancelBtn = document.getElementById('cancelBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    function setStreaming(v) {
+      isStreaming = v;
+      sendBtn.disabled = v;
+      inputEl.disabled = v;
+      sendBtn.style.display  = v ? 'none' : '';
+      cancelBtn.style.display = v ? 'flex' : 'none';
+    }
+
+    function cancelTask() {
+      if (!sessionId) return;
+      fetch('/api/session/' + sessionId + '/task', { method: 'DELETE' })
+        .catch(err => console.warn('[cancel] 请求失败', err));
+    }
+
+    function exportSession() {
+      if (!sessionId) return;
+      window.location.href = '/api/session/' + sessionId + '/export';
+    }
+    function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+    function appendUserMessage(text, imageBase64, imageMimeType) {
+      const div = document.createElement('div');
+      div.className = 'message user';
+      const avatarEl = createUserAvatarEl();
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      let html = escapeHtml(text).replace(/\n/g, '<br>');
+      if (imageBase64 && imageMimeType) {
+        html = `<img src="data:${imageMimeType};base64,${imageBase64}" style="max-width:220px;max-height:180px;border-radius:6px;display:block;margin-bottom:6px;">` + html;
+      }
+      bubble.innerHTML = html;
+      div.appendChild(avatarEl);
+      div.appendChild(bubble);
+      messagesEl.appendChild(div);
+      scrollToBottom();
+    }
+
+    function appendThinking() {
+      const div = document.createElement('div');
+      div.className = 'message ai';
+      const avatarEl = createAiAvatarEl();
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = `<div class="thinking"><span></span><span></span><span></span></div>`;
+      div.appendChild(avatarEl);
+      div.appendChild(bubble);
+      messagesEl.appendChild(div);
+      scrollToBottom();
+      return div;
+    }
+
+    // 当前正在播放的 Audio 对象（全局唯一，点新的自动停旧的）
+    let currentAudio = null;
+
+    function addCopyBtn(bubble) { addBubbleActions(bubble); }  // 兼容旧调用
+
+    function addBubbleActions(bubble) {
+      // 避免重复添加
+      if (bubble.querySelector('.bubble-actions')) return;
+
+      const actions = document.createElement('div');
+      actions.className = 'bubble-actions';
+
+      // ── token 估算 ────────────────────────────────────────────
+      const rawText = (bubble.textContent || '').replace(/\s+/g, ' ').trim();
+      if (rawText.length > 20) {
+        const chCnt = (rawText.match(/[\u4e00-\u9fa5]/g) || []).length;
+        const est = Math.round(chCnt + (rawText.length - chCnt) * 0.25);
+        const tc = document.createElement('span');
+        tc.className = 'token-count';
+        tc.textContent = '≈ ' + est + ' tokens';
+        actions.appendChild(tc);
+      }
+
+      // ── 复制按钮 ──────────────────────────────────────────────
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'copy-btn';
+      copyBtn.textContent = '复制';
+      copyBtn.onclick = () => {
+        const clone = bubble.cloneNode(true);
+        clone.querySelectorAll('.bubble-actions').forEach(el => el.remove());
+        const text = clone.innerText || clone.textContent || '';
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = '✓ 已复制'; copyBtn.classList.add('copied');
+          setTimeout(() => { copyBtn.textContent = '复制'; copyBtn.classList.remove('copied'); }, 1500);
+        }).catch(() => {});
+      };
+      actions.appendChild(copyBtn);
+
+      // ── 朗读按钮 ──────────────────────────────────────────────
+      const ttsBtn = document.createElement('button');
+      ttsBtn.className = 'tts-btn';
+      ttsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>朗读`;
+      ttsBtn.onclick = async () => {
+        // 如果正在播放，点击停止
+        if (currentAudio && !currentAudio.paused) {
+          currentAudio.pause();
+          currentAudio = null;
+          ttsBtn.className = 'tts-btn';
+          ttsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>朗读`;
+          return;
+        }
+        // 提取纯文本
+        const clone = bubble.cloneNode(true);
+        clone.querySelectorAll('.bubble-actions').forEach(el => el.remove());
+        const text = (clone.innerText || clone.textContent || '').trim();
+        if (!text) return;
+
+        ttsBtn.className = 'tts-btn loading';
+        ttsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin .8s linear infinite"><path d="M12 2a10 10 0 0 1 10 10"/></svg>合成中`;
+        ttsBtn.disabled = true;
+        try {
+          const resp = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+          });
+          if (!resp.ok) throw new Error('TTS 请求失败');
+          const blob = await resp.blob();
+          const url  = URL.createObjectURL(blob);
+
+          if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+          currentAudio = new Audio(url);
+          currentAudio.onended = () => {
+            ttsBtn.className = 'tts-btn';
+            ttsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>朗读`;
+            URL.revokeObjectURL(url);
+          };
+          currentAudio.play();
+          ttsBtn.className = 'tts-btn playing';
+          ttsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>停止`;
+        } catch(e) {
+          ttsBtn.className = 'tts-btn';
+          ttsBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>朗读`;
+          console.error('TTS error:', e);
+        } finally {
+          ttsBtn.disabled = false;
+        }
+      };
+      actions.appendChild(ttsBtn);
+
+      bubble.appendChild(actions);
+    }
+
+    function appendAiBubble() {
+      const div = document.createElement('div');
+      div.className = 'message ai';
+      const avatarEl = createAiAvatarEl();
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      div.appendChild(avatarEl);
+      div.appendChild(bubble);
+      // 答案容器：tokens 写入此处，think-block 插在它之前
+      const answerDiv = document.createElement('div');
+      answerDiv.className = 'answer-body';
+      bubble.appendChild(answerDiv);
+      currentAnswerDiv = answerDiv;
+      messagesEl.appendChild(div);
+      scrollToBottom();
+      return bubble;
+    }
+
+    function appendError(msg) {
+      const div = document.createElement('div');
+      div.className = 'message error';
+      div.innerHTML = `<div class="avatar">⚠️</div><div class="bubble">错误：${escapeHtml(msg)}</div>`;
+      messagesEl.appendChild(div);
+      scrollToBottom();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    // ── 侧边栏 ─────────────────────────────────────────────────
+    let sidebarCollapsed = false;
+
+    function toggleSidebar() {
+      sidebarCollapsed = !sidebarCollapsed;
+      document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
+    }
+
+    async function refreshSessionList() {
+      try {
+        const res = await fetch('/api/sessions');
+        const sessions = await res.json();
+        const list = document.getElementById('sessionList');
+        list.innerHTML = '';
+        sessions.forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'session-item' + (s.sessionId === sessionId ? ' active' : '');
+
+          const info = document.createElement('div');
+          info.className = 'session-item-info';
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'session-item-title';
+          titleDiv.textContent = s.title || '新会话';
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'session-item-meta';
+          metaDiv.textContent = (s.updatedAt || '') + ' · ' + (s.messageCount || 0) + ' 条';
+          info.appendChild(titleDiv);
+          info.appendChild(metaDiv);
+          info.onclick = () => switchSession(s.sessionId, item);
+
+          const renameBtn = document.createElement('button');
+          renameBtn.className = 'session-rename-btn';
+          renameBtn.title = '重命名';
+          renameBtn.textContent = '✏️';
+          renameBtn.onclick = e => { e.stopPropagation(); startRenameSession(s.sessionId, titleDiv); };
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'session-delete-btn';
+          delBtn.title = '删除会话';
+          delBtn.textContent = '✕';
+          delBtn.onclick = e => { e.stopPropagation(); deleteSession(s.sessionId); };
+
+          item.appendChild(info);
+          item.appendChild(renameBtn);
+          item.appendChild(delBtn);
+          list.appendChild(item);
+        });
+      } catch {}
+    }
+
+    function switchSession(id, itemEl) {
+      if (id === sessionId) return;
+      sessionId = id;
+      if (exportBtn) exportBtn.style.display = '';
+      // 标记活跃
+      document.querySelectorAll('.session-item').forEach(el => el.classList.remove('active'));
+      if (itemEl) itemEl.classList.add('active');
+      // 清空工具执行历史
+      clearToolDrawer();
+      closeToolDrawer();
+      // 清空消息区，从历史重建
+      messagesEl.innerHTML = '';
+      messagesEl.appendChild(welcomeEl);
+      welcomeEl.style.display = 'none';
+      fetch('/api/session/' + id + '/history')
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(history => {
+          if (!history || !history.length) { welcomeEl.style.display = 'flex'; return; }
+          history.forEach(m => {
+            if (m.role === 'user') {
+              appendUserMessage(m.content);
+            } else {
+              const div = document.createElement('div');
+              div.className = 'message ai';
+              const bubble = document.createElement('div');
+              bubble.className = 'bubble';
+              try { bubble.innerHTML = renderMarkdown(m.content || ''); }
+              catch (e) { bubble.textContent = m.content || ''; }
+              addCopyBtn(bubble);
+              div.appendChild(createAiAvatarEl());
+              div.appendChild(bubble);
+              messagesEl.appendChild(div);
+            }
+          });
+          scrollToBottom();
+        })
+        .catch(err => {
+          console.error('加载历史失败', err);
+          appendError('历史记录加载失败：' + err.message);
+          welcomeEl.style.display = 'none';
+        });
+    }
+
+    function deleteSession(id) {
+      fetch('/api/session/' + id, { method: 'DELETE' })
+        .then(() => {
+          // 若删的是当前会话，清空右侧
+          if (id === sessionId) {
+            sessionId = null;
+            messagesEl.innerHTML = '';
+            messagesEl.appendChild(welcomeEl);
+            welcomeEl.style.display = 'flex';
+          }
+          refreshSessionList();
+        })
+        .catch(err => console.error('删除会话失败', err));
+    }
+
+    // ── 工具执行抽屉 ──────────────────────────────────────────
+    let toolDrawerOpen = false;
+    let runningToolCount = 0;
+
+    function openToolDrawer() {
+      if (toolDrawerOpen) return;
+      toolDrawerOpen = true;
+      document.getElementById('tool-drawer').classList.add('open');
+      // 抽屉图标启动旋转
+      const spin = document.getElementById('tool-drawer-spin');
+      if (spin) spin.style.animation = 'spin 2s linear infinite';
+    }
+
+    function closeToolDrawer() {
+      toolDrawerOpen = false;
+      document.getElementById('tool-drawer').classList.remove('open');
+      const spin = document.getElementById('tool-drawer-spin');
+      if (spin) spin.style.animation = '';
+    }
+
+    function toggleToolDrawer() {
+      if (toolDrawerOpen) closeToolDrawer(); else openToolDrawer();
+    }
+
+    function clearToolDrawer() {
+      const content = document.getElementById('tool-drawer-content');
+      content.innerHTML = '<div class="tool-drawer-empty" id="tool-drawer-empty">暂无工具调用</div>';
+      runningToolCount = 0;
+      updateToolDrawerBadge();
+    }
+
+    function updateToolDrawerBadge() {
+      const badge = document.getElementById('toolDrawerBadge');
+      const counter = document.getElementById('tool-drawer-count');
+      if (!badge) return;
+      if (runningToolCount > 0) {
+        badge.textContent = runningToolCount;
+        badge.classList.add('visible');
+        if (counter) counter.textContent = '(' + runningToolCount + ' 运行中)';
+      } else {
+        badge.classList.remove('visible');
+        if (counter) counter.textContent = '';
+      }
+    }
+
+    // ── 工具调用可视化 ─────────────────────────────────────────
+
+    /** 渲染"运行中"工具调用条目到右侧抽屉 */
+    function appendToolCallRunning(toolName, summary) {
+      // 移除空状态占位
+      const empty = document.getElementById('tool-drawer-empty');
+      if (empty) empty.remove();
+
+      // 自动打开抽屉并更新计数
+      openToolDrawer();
+      runningToolCount++;
+      updateToolDrawerBadge();
+
+      const div = document.createElement('div');
+      div.className = 'tool-call';
+      div.innerHTML = `
+        <div class="tool-call-icon" style="animation:spin 1s linear infinite;display:inline-block;">⚙️</div>
+        <div class="tool-call-body running" onclick="this.classList.toggle('expanded')">
+          <span class="tool-name">${escapeHtml(toolName)}</span>
+          <span class="tool-args"> ${escapeHtml(summary || '')}</span>
+        </div>`;
+      if (!document.getElementById('spin-keyframes')) {
+        const s = document.createElement('style');
+        s.id = 'spin-keyframes';
+        s.textContent = '@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}';
+        document.head.appendChild(s);
+      }
+      const content = document.getElementById('tool-drawer-content');
+      content.appendChild(div);
+      content.scrollTop = content.scrollHeight;
+      return div;
+    }
+
+    /** 将运行中条目更新为"完成"状态（含耗时） */
+    function markToolCallDone(div, summary, durationMs) {
+      const icon = div.querySelector('.tool-call-icon');
+      const body = div.querySelector('.tool-call-body');
+      if (icon) { icon.style.animation = 'none'; icon.textContent = '✅'; }
+      if (body) {
+        body.classList.remove('running');
+        body.classList.add('done');
+        const args = body.querySelector('.tool-args');
+        if (args) {
+          const durStr = durationMs > 0
+            ? `<span class="tool-dur">${durationMs < 1000 ? durationMs + 'ms' : (durationMs/1000).toFixed(1) + 's'}</span>`
+            : '';
+          if (summary && summary.includes('/api/file/')) {
+            args.innerHTML = durStr + ' ';
+            const rendered = document.createElement('span');
+            rendered.innerHTML = renderMarkdown(summary);
+            args.appendChild(rendered);
+          } else {
+            args.innerHTML = (summary ? escapeHtml(summary) : '') + durStr;
+          }
+        }
+      }
+      // 更新运行中计数
+      runningToolCount = Math.max(0, runningToolCount - 1);
+      updateToolDrawerBadge();
+    }
+
+    /** 渲染 think 工具的推理块（嵌入 AI 气泡顶部，默认展开可折叠） */
+    function appendThinkBlock(reasoning, thinkingBubbleEl) {
+      if (!reasoning) return;
+
+      // 防御：如果 summary 是 JSON 字符串（后端 extractParam 降级时），尝试提取文本
+      let text = reasoning;
+      if (text.trimStart().startsWith('{')) {
+        try {
+          const obj = JSON.parse(text);
+          text = obj.reasoning || obj.text || obj.content || obj.summary || text;
+        } catch {}
+      }
+
+      // 确保 AI 气泡存在（think 早于 token 到达，需先创建气泡）
+      if (!currentAiBubble) {
+        thinkingBubbleEl?.remove();
+        currentAiBubble = appendAiBubble();
+      }
+
+      const think = document.createElement('div');
+      think.className = 'think-block expanded';
+      think.innerHTML =
+        `<div class="think-header" onclick="this.parentElement.classList.toggle('expanded')">` +
+          `💭 <span style="color:var(--accent);font-weight:500;">推理过程</span>` +
+          `<span style="margin-left:6px;font-size:11px;opacity:.5;">${text.length} 字符</span>` +
+          `<span class="think-toggle" style="margin-left:auto;">▶</span>` +
+        `</div>` +
+        `<div class="think-body">${escapeHtml(text)}</div>`;
+
+      // 插入到答案容器之前（气泡顶部）
+      currentAiBubble.insertBefore(think, currentAnswerDiv);
+      scrollToBottom();
+    }
+
+    // ── 文件下载卡片 ────────────────────────────────────────────
+
+    /**
+     * 在对话流中插入文件卡片（由 file_ready SSE 事件触发）
+     * 完全不依赖 AI 是否在 token 流里复述链接
+     * d = { tool, token, fileName, fileType, previewUrl, downloadUrl }
+     */
+    function appendFileCard(d) {
+      const { fileName, previewUrl, downloadUrl, fileType, tool } = d;
+      const isPreview = fileType === 'preview' || tool === 'renderChart';
+      const icon = getFileIcon(fileName, isPreview);
+      const label = fileName || '已生成文件';
+
+      const card = document.createElement('div');
+      card.className = 'file-card';
+      card.innerHTML =
+        `<div class="file-card-icon">${icon}</div>` +
+        `<div class="file-card-info">` +
+          `<div class="file-card-name">${escapeHtml(label)}</div>` +
+          `<div class="file-card-actions">` +
+            (isPreview
+              ? `<a class="file-btn file-btn-preview" href="${previewUrl}" target="_blank" rel="noopener">🔍 在浏览器中查看</a>` +
+                `<a class="file-btn file-btn-download" href="${downloadUrl}" download rel="noopener">⬇️ 下载</a>`
+              : `<a class="file-btn file-btn-download" href="${downloadUrl}" download rel="noopener">⬇️ 下载文件</a>`
+            ) +
+          `</div>` +
+        `</div>`;
+
+      messagesEl.appendChild(card);
+      scrollToBottom();
+    }
+
+    function getFileIcon(name, isPreview) {
+      if (isPreview) return '📊';
+      if (!name) return '📄';
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      const map = { pptx:'📊', ppt:'📊', xlsx:'📗', xls:'📗', docx:'📝', doc:'📝',
+                    pdf:'📕', zip:'🗜️', png:'🖼️', jpg:'🖼️', jpeg:'🖼️', gif:'🖼️',
+                    html:'🌐', csv:'📋', txt:'📋', mp4:'🎬', mp3:'🎵' };
+      return map[ext] || '📄';
+    }
+
+    // ── ECharts 图表渲染 ───────────────────────────────────────
+
+    const chartInstances = [];   // 跟踪所有实例，主题切换时重绘
+
+    /**
+     * 在对话流中插入一个 ECharts 图表气泡。
+     * option: ECharts option 对象（已从 JSON 解析）
+     */
+    function appendChartBubble(option) {
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+      const title  = option.title?.text || option.title?.[0]?.text || '数据图表';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chart-bubble';
+      bubble.innerHTML = `
+        <div class="chart-wrap">
+          <div class="chart-toolbar">
+            <span class="chart-toolbar-title">📊 ${escapeHtml(title)}</span>
+            <div class="chart-toolbar-btns">
+              <button class="chart-btn" onclick="downloadChart(this)" title="下载图片">⬇ 导出</button>
+              <button class="chart-btn" onclick="toggleChartSize(this)" title="切换大小">⛶ 展开</button>
+            </div>
+          </div>
+          <div class="chart-canvas"></div>
+        </div>`;
+      messagesEl.appendChild(bubble);
+      scrollToBottom();
+
+      const container = bubble.querySelector('.chart-canvas');
+      const chart = echarts.init(container, isDark ? 'dark' : null, { renderer: 'canvas' });
+
+      // 注入通用增强配置（tooltip、动画等），不覆盖用户指定的
+      const enhanced = Object.assign({
+        animation: true,
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      }, option);
+      chart.setOption(enhanced);
+
+      // 存储实例供主题切换和 resize 使用
+      chartInstances.push({ chart, option, container });
+
+      // 响应窗口大小变化
+      const resizeObs = new ResizeObserver(() => chart.resize());
+      resizeObs.observe(container);
+
+      return bubble;
+    }
+
+    /** 下载当前图表为 PNG */
+    function downloadChart(btn) {
+      const wrap  = btn.closest('.chart-wrap');
+      const canvas = wrap.querySelector('.chart-canvas');
+      const entry  = chartInstances.find(e => e.container === canvas);
+      if (!entry) return;
+      const url = entry.chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#fff' });
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'chart-' + Date.now() + '.png';
+      a.click();
+    }
+
+    /** 展开/收起图表高度 */
+    function toggleChartSize(btn) {
+      const canvas = btn.closest('.chart-wrap').querySelector('.chart-canvas');
+      const expanded = canvas.style.height === '620px';
+      canvas.style.height = expanded ? '340px' : '620px';
+      btn.textContent = expanded ? '⛶ 展开' : '⊠ 收起';
+      const entry = chartInstances.find(e => e.container === canvas);
+      if (entry) entry.chart.resize();
+    }
+
+    /** 主题切换时重绘所有图表 */
+    function reRenderChartsForTheme(isDark) {
+      chartInstances.forEach(entry => {
+        entry.chart.dispose();
+        entry.chart = echarts.init(entry.container, isDark ? 'dark' : null, { renderer: 'canvas' });
+        entry.chart.setOption(entry.option);
+      });
+    }
+
+    /** 渲染内联确认对话框 */
+    function appendConfirmationRequest(toolName, description) {
+      const div = document.createElement('div');
+      div.className = 'confirm-bubble';
+      div.id = 'confirm-bubble-' + sessionId;
+      div.innerHTML = `
+        <div style="font-size:18px;margin-top:2px;">⚠️</div>
+        <div class="confirm-body">
+          <div class="confirm-title">需要确认：${escapeHtml(toolName)}</div>
+          <div class="confirm-desc">${escapeHtml(description || '')}</div>
+          <div class="confirm-btns">
+            <button class="confirm-allow" onclick="sendConfirm(true, this)">允许执行</button>
+            <button class="confirm-deny"  onclick="sendConfirm(false, this)">拒绝</button>
+          </div>
+        </div>`;
+      messagesEl.appendChild(div);
+      scrollToBottom();
+    }
+
+    /** 提交确认/拒绝结果到后端 */
+    function sendConfirm(confirmed, btn) {
+      const bubble = btn.closest('.confirm-bubble');
+      fetch('/api/session/' + sessionId + '/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmed })
+      }).catch(err => console.error('确认提交失败', err));
+      // 更新 UI：显示选择结果，禁用按钮
+      if (bubble) {
+        bubble.querySelector('.confirm-btns').innerHTML =
+          `<span style="color:${confirmed ? '#22c55e' : 'var(--error)'}">
+            ${confirmed ? '✅ 已允许' : '❌ 已拒绝'}
+          </span>`;
+      }
+    }
+
+    // 保留旧接口兼容（SkillTool 等地方可能用到）
+    function appendToolCall(toolName, args) {
+      return appendToolCallRunning(toolName, args);
+    }
+
+    // ── 文件上传 ───────────────────────────────────────────────
+
+    function triggerFileUpload() {
+      document.getElementById('fileInput').click();
+    }
+
+    async function handleFileSelect(e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      e.target.value = '';   // 允许重复选同一文件
+
+      for (const file of files) {
+        if (file.type.startsWith('image/') && files.length === 1) {
+          // 单张图片：作为多模态内联发送
+          await loadImageAsBase64(file);
+        } else {
+          // 其他文件（或多文件）：上传到服务器，注入路径到输入框
+          await uploadFileToServer(file);
+        }
+      }
+    }
+
+    async function uploadFileToServer(file) {
+      const form = new FormData();
+      form.append('file', file);
+      if (sessionId) form.append('sessionId', sessionId);
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', body: form });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        addPendingFile(data.name, data.path);
+      } catch (err) {
+        appendError('文件上传失败：' + err.message);
+      }
+    }
+
+    function addPendingFile(name, path) {
+      const idx = pendingFiles.length;
+      pendingFiles.push({ name, path });
+      const wrap = document.getElementById('imagePreviews');
+      const chip = document.createElement('div');
+      chip.className = 'file-chip';
+      chip.dataset.idx = idx;
+      chip.innerHTML = `<span class="file-chip-icon">📄</span>
+        <span class="file-chip-name" title="${path}">${name}</span>
+        <button class="file-chip-remove" onclick="removePendingFile(${idx})" title="移除">✕</button>`;
+      wrap.appendChild(chip);
+    }
+
+    function removePendingFile(idx) {
+      pendingFiles[idx] = null;
+      const chip = document.querySelector(`.file-chip[data-idx="${idx}"]`);
+      if (chip) chip.remove();
+    }
+
+    function clearPendingFiles() {
+      pendingFiles = [];
+      // 只清除 file-chip，保留图片预览
+      document.querySelectorAll('.file-chip').forEach(el => el.remove());
+    }
+
+    function loadImageAsBase64(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const dataUrl = e.target.result;             // data:image/jpeg;base64,XXXX
+          const comma = dataUrl.indexOf(',');
+          const mimeType = dataUrl.slice(5, dataUrl.indexOf(';'));
+          const base64 = dataUrl.slice(comma + 1);
+          setPendingImage(base64, mimeType);
+          resolve();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setPendingImage(base64, mimeType) {
+      pendingImageBase64   = base64;
+      pendingImageMimeType = mimeType;
+      // 渲染预览
+      const wrap = document.getElementById('imagePreviews');
+      wrap.innerHTML = `
+        <div class="img-preview-item">
+          <img src="data:${mimeType};base64,${base64}" alt="preview">
+          <button class="img-preview-remove" onclick="clearPendingImage()" title="移除图片">✕</button>
+        </div>`;
+    }
+
+    function clearPendingImage() {
+      pendingImageBase64   = null;
+      pendingImageMimeType = null;
+      document.getElementById('imagePreviews').innerHTML = '';
+    }
+
+    // ── 图片粘贴（Ctrl+V）────────────────────────────────────
+    inputEl.addEventListener('paste', async e => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const imageItem = items.find(i => i.type.startsWith('image/'));
+      if (!imageItem) return;
+      e.preventDefault();
+      const file = imageItem.getAsFile();
+      if (file) await loadImageAsBase64(file);
+    });
+
+    // ── 初始加载会话列表 ─────────────────────────────────────
+    fetch('/api/health').then(r => r.json()).then(() => {
+      document.getElementById('modelLabel').textContent = '已连接';
+      refreshSessionList();
+    }).catch(() => {
+      document.getElementById('modelLabel').textContent = '连接失败';
+    });
+
+    // ── 设置抽屉 ─────────────────────────────────────────────
+    const SETTINGS_SCHEMA = [
+      {
+        title: '模型配置',
+        note: '修改后需重启服务生效',
+        fields: [
+          { key: 'model-provider', label: '模型提供商', type: 'select', options: ['qwen','openai','anthropic'], restart: true, desc: '切换后同步修改对应的 API Key 和模型名' },
+          { key: 'openai-model',   label: 'OpenAI / 千问 模型名', type: 'text', restart: true, desc: '千问：qwen3.5-plus / qwen-max；OpenAI：gpt-4o' },
+          { key: 'openai-api-key', label: 'OpenAI / 千问 API Key', type: 'password', restart: true, desc: '阿里百炼 DashScope Key 或 OpenAI Key' },
+          { key: 'openai-base-url',label: 'API Base URL',          type: 'text',     restart: true, desc: '千问：https://dashscope.aliyuncs.com/compatible-mode；OpenAI 留空' },
+          { key: 'anthropic-model',   label: 'Anthropic 模型名',  type: 'text',     restart: true, desc: 'claude-opus-4-6 / claude-sonnet-4-6' },
+          { key: 'anthropic-api-key', label: 'Anthropic API Key',  type: 'password', restart: true, desc: 'sk-ant-...' },
+        ]
+      },
+      {
+        title: 'Agent 行为',
+        note: '立即生效，无需重启',
+        fields: [
+          { key: 'react-mode',             label: 'ReAct 模式',      type: 'toggle', desc: '强制模型每次调用工具前先 think()，增强规划能力，但增加 token 消耗' },
+          { key: 'confirm-dangerous-tools',label: '危险工具确认',    type: 'toggle', desc: '执行 exec、writeFile 等危险工具前弹出确认框' },
+          { key: 'dangerous-tools',        label: '危险工具列表',    type: 'text',   desc: '逗号分隔的工具名，confirm 开启时这些工具需要用户确认' },
+          { key: 'allow-shell-exec',       label: '允许 Shell 执行', type: 'toggle', desc: '关闭后 AI 将不会使用 exec/readFile/writeFile 工具（系统提示词层面）' },
+          { key: 'session-history-limit',  label: '会话历史轮数',    type: 'number', desc: '每个会话保留的最大消息轮数（对数量）', restart: true },
+          { key: 'confirmation-timeout-seconds', label: '确认超时（秒）', type: 'number', desc: '等待用户确认超过此时间自动取消' },
+        ]
+      },
+      {
+        title: '搜索配置',
+        note: '立即生效，无需重启',
+        fields: [
+          { key: 'bocha-api-key',  label: '博查 AI API Key',  type: 'password', desc: '注册：open.bochaai.com（推荐，国内最强 AI 搜索）' },
+          { key: 'metaso-api-key', label: '秘塔搜索 API Key', type: 'password', desc: '注册：metaso.cn（¥0.03/次，备用）' },
+          { key: 'asr-model', label: '语音识别模型', type: 'text', desc: '默认 paraformer-v2（阿里百炼），复用上方 API Key；也可填 whisper-1（OpenAI）' },
+        ]
+      },
+      {
+        title: '路径配置',
+        note: '修改后需重启服务生效',
+        fields: [
+          { key: 'skills-dir', label: 'Skills 目录', type: 'text', restart: true, desc: '存放自定义 SKILL.md 文件的目录' },
+          { key: 'memory-dir', label: '记忆目录',    type: 'text', restart: true, desc: '存放 AI 记忆 JSON 文件的目录' },
+        ]
+      }
+    ];
+
+    let settingsData = {};
+    let settingsOpen = false;
+
+    function openSettings() {
+      if (settingsOpen) { closeSettings(); return; }
+      settingsOpen = true;
+      const overlay = document.getElementById('settings-overlay');
+      const drawer  = document.getElementById('settings-drawer');
+      overlay.style.display = 'block';
+      drawer.style.display  = 'flex';
+      requestAnimationFrame(() => { drawer.style.transform = 'translateX(0)'; });
+      // 由 switchSettingsTab 统一管理内容渲染（含数据加载）
+      switchSettingsTab(currentSettingsTab);
+    }
+
+    function closeSettings() {
+      settingsOpen = false;
+      const overlay = document.getElementById('settings-overlay');
+      const drawer  = document.getElementById('settings-drawer');
+      drawer.style.transform = 'translateX(100%)';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        drawer.style.display = 'none';
+      }, 300);
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        settingsData = await res.json();
+        renderSettingsForm();
+      } catch (e) {
+        document.getElementById('settings-body').innerHTML = '<div style="color:var(--error)">加载失败: ' + e.message + '</div>';
+      }
+    }
+
+    function renderSettingsForm() {
+      const body = document.getElementById('settings-body');
+      body.innerHTML = '';
+      for (const section of SETTINGS_SCHEMA) {
+        const sec = document.createElement('div');
+        sec.className = 'settings-section';
+        let html = `<div class="settings-section-title">${section.title}${section.note ? ` <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:${section.note.includes('立即') ? '#4ade80' : '#ff8c00'};">${section.note}</span>` : ''}</div>`;
+        for (const f of section.fields) {
+          const val = settingsData[f.key] ?? '';
+          if (f.type === 'toggle') {
+            const checked = val === true || val === 'true';
+            html += `<div class="settings-field">
+              <div class="settings-toggle-row">
+                <label class="settings-label" for="sf-${f.key}">${f.label}${f.restart ? ' <span class="restart-badge">需重启</span>' : ''}</label>
+                <label class="settings-toggle"><input type="checkbox" id="sf-${f.key}" ${checked ? 'checked' : ''}><span class="settings-toggle-slider"></span></label>
+              </div>
+              ${f.desc ? `<div class="settings-desc">${f.desc}</div>` : ''}
+            </div>`;
+          } else if (f.type === 'select') {
+            const opts = f.options.map(o => `<option value="${o}" ${val === o ? 'selected' : ''}>${o}</option>`).join('');
+            html += `<div class="settings-field">
+              <label class="settings-label" for="sf-${f.key}">${f.label}${f.restart ? ' <span class="restart-badge">需重启</span>' : ''}</label>
+              <select id="sf-${f.key}" class="settings-input">${opts}</select>
+              ${f.desc ? `<div class="settings-desc">${f.desc}</div>` : ''}
+            </div>`;
+          } else {
+            html += `<div class="settings-field">
+              <label class="settings-label" for="sf-${f.key}">${f.label}${f.restart ? ' <span class="restart-badge">需重启</span>' : ''}</label>
+              <input id="sf-${f.key}" class="settings-input" type="${f.type === 'password' ? 'password' : f.type === 'number' ? 'number' : 'text'}" value="${escapeHtml(String(val))}" />
+              ${f.desc ? `<div class="settings-desc">${f.desc}</div>` : ''}
+            </div>`;
+          }
+        }
+        sec.innerHTML = html;
+        body.appendChild(sec);
+      }
+    }
+
+    async function saveSettings() {
+      const updates = {};
+      for (const section of SETTINGS_SCHEMA) {
+        for (const f of section.fields) {
+          const el = document.getElementById('sf-' + f.key);
+          if (!el) continue;
+          if (f.type === 'toggle') {
+            updates[f.key] = el.checked;
+          } else if (f.type === 'number') {
+            updates[f.key] = Number(el.value);
+          } else {
+            updates[f.key] = el.value;
+          }
+        }
+      }
+      const btn = document.getElementById('settings-save-btn');
+      btn.textContent = '保存中...'; btn.disabled = true;
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updates)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        settingsData = await res.json();
+        showSettingsToast('✓ 设置已保存');
+      } catch (e) {
+        showSettingsToast('保存失败: ' + e.message, true);
+      } finally {
+        btn.textContent = '保存设置'; btn.disabled = false;
+      }
+    }
+
+    function showSettingsToast(msg, isError = false) {
+      const t = document.createElement('div');
+      t.className = 'settings-toast' + (isError ? ' error' : '');
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+    // ── 设置 Tab 切换 ─────────────────────────────────────────────
+    let currentSettingsTab = 'general';
+
+    function switchSettingsTab(tab) {
+      currentSettingsTab = tab;
+      document.querySelectorAll('.settings-tab-btn').forEach(btn => btn.classList.remove('active'));
+      const tabEl = document.getElementById('tab-' + tab);
+      if (tabEl) tabEl.classList.add('active');
+      const footer = document.getElementById('settings-footer');
+      if (!footer) return;
+      if (tab === 'general') {
+        footer.style.display = 'flex';
+        loadSettings(); // 加载最新配置再渲染
+      } else if (tab === 'mcp') {
+        footer.style.display = 'none';
+        renderMcpTab();
+      } else if (tab === 'skills') {
+        footer.style.display = 'none';
+        renderSkillsTab();
+      }
+    }
+
+    // ── MCP 管理 ──────────────────────────────────────────────────
+    let mcpServers    = [];     // 当前服务器列表缓存
+    let mcpFormMode   = null;   // null | 'add' | {id: '...'}（编辑）
+    let mcpToolsOpen  = null;   // 当前展开工具列表的 server id
+
+    async function renderMcpTab() {
+      const body = document.getElementById('settings-body');
+      body.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:20px 0;">加载中…</div>';
+      try {
+        const res = await fetch('/api/mcp/servers');
+        mcpServers = await res.json();
+        drawMcpTab();
+      } catch (e) {
+        body.innerHTML = `<div style="color:var(--error);font-size:13px;">加载失败: ${e.message}</div>`;
+      }
+    }
+
+    function drawMcpTab() {
+      const body = document.getElementById('settings-body');
+      body.innerHTML = '';
+
+      // 头部：标题 + 添加按钮
+      const hdr = document.createElement('div');
+      hdr.className = 'mcp-header';
+      hdr.innerHTML = `
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text);">外部 MCP 服务器</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">接入外部 MCP 工具，Agent 将自动使用这些工具</div>
+        </div>
+        <button class="mcp-add-btn" onclick="openMcpAddForm()">＋ 添加服务器</button>`;
+      body.appendChild(hdr);
+
+      // 添加/编辑表单（如果展开）
+      if (mcpFormMode !== null) {
+        body.appendChild(buildMcpForm());
+      }
+
+      // 服务器列表
+      if (mcpServers.length === 0 && mcpFormMode === null) {
+        const empty = document.createElement('div');
+        empty.className = 'mcp-empty';
+        empty.innerHTML = `<div class="mcp-empty-icon">🔌</div>
+          <div>还没有配置 MCP 服务器</div>
+          <div style="margin-top:6px;font-size:11px;">点击「添加服务器」接入外部工具（支持 SSE 协议）</div>`;
+        body.appendChild(empty);
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+      for (const srv of mcpServers) {
+        list.appendChild(buildMcpCard(srv));
+      }
+      body.appendChild(list);
+    }
+
+    function buildMcpCard(srv) {
+      const card = document.createElement('div');
+      card.className = 'mcp-server-card';
+      card.id = 'mcp-card-' + srv.id;
+
+      const statusLabel = { connected:'已连接', disconnected:'已停用', error:'连接失败', connecting:'连接中' }[srv.status] || srv.status;
+      const toolsOpen = mcpToolsOpen === srv.id;
+
+      card.innerHTML = `
+        <div class="mcp-card-top">
+          <div class="mcp-card-info">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="mcp-card-name">${escapeHtml(srv.name || '未命名')}</span>
+              <span class="mcp-type-badge ${srv.type||'sse'}">${srv.type||'sse'}</span>
+            </div>
+            <div class="mcp-card-url" title="${escapeHtml(srv.url||srv.command||'')}">
+              ${escapeHtml(srv.url || srv.command || '—')}
+            </div>
+            ${srv.description ? `<div class="mcp-card-desc">${escapeHtml(srv.description)}</div>` : ''}
+            ${srv.headers && Object.keys(srv.headers).length > 0 ? `<div class="mcp-card-desc" style="color:var(--accent);opacity:.7;">🔑 ${Object.keys(srv.headers).length} 个请求头已配置</div>` : ''}
+          </div>
+          <div class="mcp-card-actions">
+            <label class="settings-toggle" title="${srv.enabled?'点击禁用':'点击启用'}">
+              <input type="checkbox" ${srv.enabled?'checked':''} onchange="toggleMcpServer('${srv.id}', this.checked)">
+              <span class="settings-toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="mcp-card-bottom">
+          <div class="mcp-status-row">
+            <span class="mcp-status-badge ${srv.status}" title="${escapeHtml(srv.statusMsg||'')}">${statusLabel}</span>
+            ${srv.toolCount > 0 ? `<span class="mcp-tool-count"><strong>${srv.toolCount}</strong> 个工具</span>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${srv.enabled ? `<button class="mcp-icon-btn" id="test-btn-${srv.id}" onclick="testMcpServer('${srv.id}')">🔍 测试</button>` : ''}
+            ${srv.status==='connected' ? `<button class="mcp-icon-btn" onclick="toggleMcpTools('${srv.id}')">🔧 工具${toolsOpen?'▲':'▼'}</button>` : ''}
+            ${srv.status==='error' ? `<button class="mcp-icon-btn" onclick="reconnectMcpServer('${srv.id}')">↺ 重连</button>` : ''}
+            <button class="mcp-icon-btn" onclick="openMcpEditForm('${srv.id}')">✏️</button>
+            <button class="mcp-icon-btn danger" onclick="deleteMcpServer('${srv.id}', '${escapeHtml(srv.name||'')}')">🗑</button>
+          </div>
+        </div>
+        ${toolsOpen ? buildToolsPopupHtml(srv.id) : ''}
+        <div id="mcp-test-result-${srv.id}" style="display:none;"></div>`;
+      return card;
+    }
+
+    function buildToolsPopupHtml(serverId) {
+      const srv = mcpServers.find(s => s.id === serverId);
+      // 工具列表从缓存获取（已在卡片内联 fetch）
+      return `<div id="mcp-tools-popup-${serverId}" class="mcp-tools-popup">
+        <div style="font-size:11px;color:var(--text-muted);">加载工具列表…</div>
+      </div>`;
+    }
+
+    function buildMcpForm() {
+      const isEdit = mcpFormMode && mcpFormMode !== 'add';
+      const srv = isEdit ? mcpServers.find(s => s.id === mcpFormMode) : {};
+      const form = document.createElement('div');
+      form.className = 'mcp-form-card';
+      form.innerHTML = `
+        <div class="mcp-form-title">${isEdit ? '✏️ 编辑服务器' : '＋ 添加 MCP 服务器'}</div>
+        <div class="mcp-form-row">
+          <div class="mcp-form-field" style="grid-column:1/-1">
+            <label class="mcp-form-label">名称 *</label>
+            <input id="mcpf-name" class="mcp-form-input" placeholder="My MCP Server" value="${escapeHtml(srv.name||'')}" />
+          </div>
+        </div>
+        <div class="mcp-form-row">
+          <div class="mcp-form-field">
+            <label class="mcp-form-label">类型</label>
+            <select id="mcpf-type" class="mcp-form-select" onchange="onMcpTypeChange()">
+              <option value="sse" ${(srv.type||'sse')==='sse'?'selected':''}>SSE（HTTP）</option>
+              <option value="stdio" ${srv.type==='stdio'?'selected':''}>stdio（本地进程）</option>
+            </select>
+          </div>
+          <div class="mcp-form-field">
+            <label class="mcp-form-label">启用</label>
+            <select id="mcpf-enabled" class="mcp-form-select">
+              <option value="true" ${srv.enabled!==false?'selected':''}>是</option>
+              <option value="false" ${srv.enabled===false?'selected':''}>否</option>
+            </select>
+          </div>
+        </div>
+        <div id="mcpf-sse-fields">
+          <div class="mcp-form-field">
+            <label class="mcp-form-label">SSE URL * <span style="font-size:10px;color:var(--text-muted);">（含 /sse 路径，如 http://localhost:3001/sse）</span></label>
+            <input id="mcpf-url" class="mcp-form-input" placeholder="http://localhost:3001/sse" value="${escapeHtml(srv.url||'')}" />
+          </div>
+        </div>
+        <div id="mcpf-stdio-fields" style="display:none;">
+          <div class="mcp-form-field">
+            <label class="mcp-form-label">命令 *</label>
+            <input id="mcpf-command" class="mcp-form-input" placeholder="npx" value="${escapeHtml(srv.command||'')}" />
+          </div>
+          <div class="mcp-form-field" style="margin-top:8px;">
+            <label class="mcp-form-label">参数（每行一个）</label>
+            <textarea id="mcpf-args" class="mcp-form-input" rows="3" style="resize:vertical;" placeholder="-y&#10;@modelcontextprotocol/server-everything">${escapeHtml((srv.args||[]).join('\n'))}</textarea>
+          </div>
+        </div>
+        <div class="mcp-form-field">
+          <label class="mcp-form-label">备注（可选）</label>
+          <input id="mcpf-desc" class="mcp-form-input" placeholder="描述这个 MCP 服务器的用途" value="${escapeHtml(srv.description||'')}" />
+        </div>
+        <!-- 自定义请求头 -->
+        <div class="mcp-form-field">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <label class="mcp-form-label" style="margin-bottom:0;">请求头 <span style="font-size:10px;color:var(--text-muted);">（如 Authorization: Bearer sk-xxx）</span></label>
+            <button type="button" onclick="addMcpHeader()" style="font-size:11px;padding:2px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--accent);cursor:pointer;">＋ 添加</button>
+          </div>
+          <div id="mcpf-headers-list" style="display:flex;flex-direction:column;gap:6px;">
+            ${buildHeadersHtml(srv.headers||{})}
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">支持环境变量占位符，例如 <code style="color:var(--accent);">\${DASHSCOPE_API_KEY}</code></div>
+        </div>
+        <div id="mcpf-test-result" style="display:none;"></div>
+        <div class="mcp-form-actions">
+          <button class="mcp-form-save" onclick="saveMcpServer('${isEdit ? srv.id : ''}')">💾 ${isEdit ? '保存修改' : '添加'}</button>
+          <button class="mcp-icon-btn" id="mcpf-test-btn" onclick="testMcpForm()" style="padding:8px 12px;font-size:12px;">🔍 测试连接</button>
+          <button class="mcp-form-cancel" onclick="closeMcpForm()">取消</button>
+        </div>`;
+      // 初始化类型字段显示
+      setTimeout(() => onMcpTypeChange(), 0);
+      return form;
+    }
+
+    function onMcpTypeChange() {
+      const type = document.getElementById('mcpf-type')?.value;
+      if (!type) return;
+      document.getElementById('mcpf-sse-fields').style.display   = type === 'sse'   ? '' : 'none';
+      document.getElementById('mcpf-stdio-fields').style.display = type === 'stdio' ? '' : 'none';
+    }
+
+    function openMcpAddForm() {
+      mcpFormMode = 'add';
+      drawMcpTab();
+      document.getElementById('mcpf-name')?.focus();
+    }
+
+    function openMcpEditForm(id) {
+      mcpFormMode = id;
+      drawMcpTab();
+      document.getElementById('mcpf-name')?.focus();
+    }
+
+    function closeMcpForm() {
+      mcpFormMode = null;
+      drawMcpTab();
+    }
+
+    // ── Headers 辅助函数 ──────────────────────────────────────────
+
+    /** 将 {key:val,...} 渲染为表单行 HTML */
+    function buildHeadersHtml(headersObj) {
+      const entries = Object.entries(headersObj || {});
+      if (entries.length === 0) return '';
+      return entries.map(([k, v], i) => headerRowHtml(k, v, i)).join('');
+    }
+
+    function headerRowHtml(key, val, idx) {
+      return `<div class="mcp-header-row" style="display:flex;gap:6px;align-items:center;" data-idx="${idx}">
+        <input class="mcp-form-input mcp-hkey" placeholder="Header 名（如 Authorization）" value="${escapeHtml(key)}" style="flex:2;font-size:12px;padding:5px 8px;" />
+        <input class="mcp-form-input mcp-hval" placeholder="值（如 Bearer \${API_KEY}）" value="${escapeHtml(val)}" style="flex:3;font-size:12px;padding:5px 8px;" />
+        <button type="button" onclick="removeMcpHeaderRow(this)" style="background:none;border:1px solid var(--border);border-radius:5px;color:var(--text-muted);padding:4px 7px;cursor:pointer;font-size:13px;flex-shrink:0;" title="删除">✕</button>
+      </div>`;
+    }
+
+    function addMcpHeader() {
+      const list = document.getElementById('mcpf-headers-list');
+      if (!list) return;
+      const div = document.createElement('div');
+      div.innerHTML = headerRowHtml('', '', Date.now());
+      list.appendChild(div.firstElementChild);
+    }
+
+    function removeMcpHeaderRow(btn) {
+      btn.closest('.mcp-header-row')?.remove();
+    }
+
+    /** 从表单收集 headers 为 {key:val} Map */
+    function collectHeaders() {
+      const headers = {};
+      document.querySelectorAll('#mcpf-headers-list .mcp-header-row').forEach(row => {
+        const k = row.querySelector('.mcp-hkey')?.value?.trim();
+        const v = row.querySelector('.mcp-hval')?.value?.trim();
+        if (k && v) headers[k] = v;
+      });
+      return headers;
+    }
+
+    function collectMcpFormData() {
+      const type = document.getElementById('mcpf-type').value;
+      const argsRaw = document.getElementById('mcpf-args')?.value || '';
+      return {
+        name:        document.getElementById('mcpf-name').value.trim(),
+        type,
+        url:         type === 'sse'   ? document.getElementById('mcpf-url').value.trim() : '',
+        command:     type === 'stdio' ? document.getElementById('mcpf-command').value.trim() : '',
+        args:        type === 'stdio' ? argsRaw.split('\n').map(s=>s.trim()).filter(Boolean) : [],
+        enabled:     document.getElementById('mcpf-enabled').value === 'true',
+        description: document.getElementById('mcpf-desc').value.trim(),
+        headers:     collectHeaders(),
+      };
+    }
+
+    async function saveMcpServer(editId) {
+      const data = collectMcpFormData();
+      if (!data.name) { showSettingsToast('名称不能为空', true); return; }
+      if (data.type === 'sse'   && !data.url)     { showSettingsToast('SSE URL 不能为空', true); return; }
+      if (data.type === 'stdio' && !data.command) { showSettingsToast('命令不能为空', true); return; }
+
+      const saveBtn = document.querySelector('.mcp-form-save');
+      if (saveBtn) { saveBtn.textContent = '保存中…'; saveBtn.disabled = true; }
+      try {
+        let res;
+        if (editId) {
+          res = await fetch(`/api/mcp/servers/${editId}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        } else {
+          res = await fetch('/api/mcp/servers', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showSettingsToast(editId ? '✓ 修改已保存' : '✓ 服务器已添加');
+        mcpFormMode = null;
+        await renderMcpTab();
+      } catch (e) {
+        showSettingsToast('保存失败: ' + e.message, true);
+        if (saveBtn) { saveBtn.textContent = '💾 ' + (editId ? '保存修改' : '添加'); saveBtn.disabled = false; }
+      }
+    }
+
+    async function deleteMcpServer(id, name) {
+      if (!confirm(`确定要删除「${name}」吗？`)) return;
+      try {
+        const res = await fetch(`/api/mcp/servers/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showSettingsToast('✓ 已删除');
+        if (mcpToolsOpen === id) mcpToolsOpen = null;
+        await renderMcpTab();
+      } catch (e) {
+        showSettingsToast('删除失败: ' + e.message, true);
+      }
+    }
+
+    async function toggleMcpServer(id, enabled) {
+      try {
+        const res = await fetch(`/api/mcp/servers/${id}/enable`, {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ enabled })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showSettingsToast(enabled ? '✓ 已启用，正在连接…' : '✓ 已禁用');
+        // 短暂延迟后刷新（等服务器状态更新）
+        setTimeout(() => renderMcpTab(), 500);
+      } catch (e) {
+        showSettingsToast('操作失败: ' + e.message, true);
+        renderMcpTab(); // 回滚 UI
+      }
+    }
+
+    async function testMcpServer(id) {
+      const btn = document.getElementById(`test-btn-${id}`);
+      const resultEl = document.getElementById(`mcp-test-result-${id}`);
+      if (btn) { btn.disabled = true; btn.textContent = '测试中…'; }
+      if (resultEl) resultEl.style.display = 'none';
+      try {
+        const res = await fetch(`/api/mcp/servers/${id}/test`, { method: 'POST' });
+        const data = await res.json();
+        if (resultEl) {
+          resultEl.style.display = '';
+          if (data.success) {
+            const toolNames = (data.tools||[]).map(t=>`<code style="font-size:11px;color:var(--accent);">${escapeHtml(t.name)}</code>`).join(', ');
+            resultEl.innerHTML = `<div class="mcp-test-result ok">✓ 连接成功，发现 ${data.toolCount} 个工具${data.toolCount>0?' ─ '+toolNames:''}</div>`;
+          } else {
+            resultEl.innerHTML = `<div class="mcp-test-result fail">✗ 连接失败: ${escapeHtml(data.error||'未知错误')}</div>`;
+          }
+        }
+      } catch (e) {
+        if (resultEl) {
+          resultEl.style.display = '';
+          resultEl.innerHTML = `<div class="mcp-test-result fail">✗ ${escapeHtml(e.message)}</div>`;
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔍 测试'; }
+      }
+    }
+
+    async function testMcpForm() {
+      const data = collectMcpFormData();
+      if (data.type === 'sse' && !data.url) { showSettingsToast('请先填写 SSE URL', true); return; }
+      const btn = document.getElementById('mcpf-test-btn');
+      const resultEl = document.getElementById('mcpf-test-result');
+      btn.disabled = true; btn.textContent = '测试中…';
+      resultEl.style.display = 'none';
+
+      // 先临时保存（或对已存在的服务器直接测试）
+      // 表单测试：直接通过已保存的 id 或构造临时服务器测试
+      // 简化：若是 edit 模式先保存再测，若是新增提示先保存
+      const editId = mcpFormMode !== 'add' ? mcpFormMode : null;
+      if (!editId) {
+        resultEl.style.display = '';
+        resultEl.innerHTML = `<div class="mcp-test-result fail">请先「添加」服务器，再使用卡片上的测试按钮</div>`;
+        btn.disabled = false; btn.textContent = '🔍 测试连接';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/mcp/servers/${editId}/test`, { method: 'POST' });
+        const d = await res.json();
+        resultEl.style.display = '';
+        if (d.success) {
+          const toolNames = (d.tools||[]).map(t=>`<code style="font-size:10px;">${escapeHtml(t.name)}</code>`).join(' ');
+          resultEl.innerHTML = `<div class="mcp-test-result ok">✓ 连接成功，${d.toolCount} 个工具 ${toolNames}</div>`;
+        } else {
+          resultEl.innerHTML = `<div class="mcp-test-result fail">✗ ${escapeHtml(d.error||'未知错误')}</div>`;
+        }
+      } catch (e) {
+        resultEl.style.display = '';
+        resultEl.innerHTML = `<div class="mcp-test-result fail">✗ ${escapeHtml(e.message)}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = '🔍 测试连接';
+      }
+    }
+
+    async function reconnectMcpServer(id) {
+      const card = document.getElementById(`mcp-card-${id}`);
+      try {
+        const res = await fetch(`/api/mcp/servers/${id}/reconnect`, { method: 'POST' });
+        const d = await res.json();
+        showSettingsToast(d.success ? `✓ 重连成功，${d.toolCount} 个工具` : '✗ 重连失败: ' + (d.statusMsg||''), !d.success);
+        setTimeout(() => renderMcpTab(), 300);
+      } catch (e) {
+        showSettingsToast('重连失败: ' + e.message, true);
+      }
+    }
+
+    async function toggleMcpTools(id) {
+      if (mcpToolsOpen === id) {
+        mcpToolsOpen = null;
+        drawMcpTab();
+        return;
+      }
+      mcpToolsOpen = id;
+      drawMcpTab();
+      // 加载工具列表
+      const popup = document.getElementById(`mcp-tools-popup-${id}`);
+      if (!popup) return;
+      try {
+        const res = await fetch(`/api/mcp/servers/${id}/tools`);
+        const tools = await res.json();
+        if (tools.length === 0) {
+          popup.innerHTML = '<div style="font-size:11px;color:var(--text-muted);">没有可用工具</div>';
+        } else {
+          popup.innerHTML = tools.map(t => `
+            <div class="mcp-tool-item">
+              <div class="mcp-tool-name">${escapeHtml(t.name)}</div>
+              ${t.description ? `<div class="mcp-tool-desc">${escapeHtml(t.description)}</div>` : ''}
+            </div>`).join('');
+        }
+      } catch (e) {
+        popup.innerHTML = `<div style="font-size:11px;color:var(--error);">加载失败: ${e.message}</div>`;
+      }
+    }
+
+    // ── Skills 管理 Tab ───────────────────────────────────────────────────────
+
+    async function renderSkillsTab() {
+      const body = document.getElementById('settings-body');
+      body.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:20px 0;">加载中…</div>';
+      try {
+        const res    = await fetch('/api/skills');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const skills = await res.json();
+        renderSkillsList(skills);
+      } catch(e) {
+        body.innerHTML = `<div style="color:var(--error);font-size:13px;">加载失败: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function renderSkillsList(skills) {
+      const body     = document.getElementById('settings-body');
+      const external = skills.filter(s => s.source === 'external');
+      const builtin  = skills.filter(s => s.source === 'builtin');
+      const enabledCnt = skills.filter(s => s.enabled).length;
+
+      let html = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span style="font-size:12px;color:var(--text-muted);">共 ${skills.length} 个 Skill，${enabledCnt} 个已启用</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="mcp-icon-btn" onclick="reloadSkills()">🔄 刷新</button>
+            <label class="mcp-add-btn" style="cursor:pointer;margin:0;">
+              📤 上传 Skill
+              <input type="file" id="skillFileInput" accept=".md,.zip" style="display:none" onchange="uploadSkill(this)">
+            </label>
+          </div>
+        </div>`;
+
+      // 外部 Skills
+      if (external.length > 0) {
+        html += `<div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">外部 Skills (${external.length})</div>`;
+        external.forEach(s => { html += skillCard(s); });
+      } else {
+        html += `<div style="text-align:center;padding:18px 16px;color:var(--text-muted);font-size:12px;border:1px dashed var(--border);border-radius:8px;margin-bottom:14px;">
+          暂无外部 Skills<br><span style="font-size:11px;opacity:.7;">上传 <code style="background:var(--surface2);padding:1px 4px;border-radius:3px;">SKILL.md</code> 或 <code style="background:var(--surface2);padding:1px 4px;border-radius:3px;">.zip</code> 包来添加</span>
+        </div>`;
+      }
+
+      // 内置 Skills
+      html += `<div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 8px;">内置 Skills (${builtin.length})</div>`;
+      builtin.forEach(s => { html += skillCard(s); });
+
+      body.innerHTML = html;
+    }
+
+    function skillCard(s) {
+      const isBuiltin    = s.source === 'builtin';
+      const dotColor     = s.enabled ? '#22c55e' : 'var(--text-muted)';
+      const badgeBg      = isBuiltin ? 'rgba(124,58,237,.12)' : 'rgba(0,212,255,.12)';
+      const badgeColor   = isBuiltin ? 'var(--accent2)' : 'var(--accent)';
+      const badgeBorder  = isBuiltin ? 'rgba(124,58,237,.25)' : 'rgba(0,212,255,.25)';
+      const safeNameAttr = s.name.replace(/'/g, "\\'");
+      return `
+        <div class="mcp-server-card" style="margin-bottom:8px;">
+          <div class="mcp-card-top">
+            <div class="mcp-card-info">
+              <div class="mcp-card-name" style="display:flex;align-items:center;gap:6px;">
+                <span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;${s.enabled ? 'box-shadow:0 0 4px ' + dotColor : ''}"></span>
+                ${escapeHtml(s.name)}
+              </div>
+              <div class="mcp-card-desc">${escapeHtml(s.description)}</div>
+              ${s.path ? `<div class="mcp-card-url">${escapeHtml(s.path)}</div>` : ''}
+            </div>
+            <div class="mcp-card-actions">
+              <span style="font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};">${isBuiltin ? '内置' : '外部'}</span>
+              ${!isBuiltin ? `<button class="mcp-icon-btn danger" onclick="deleteSkill('${safeNameAttr}')" title="删除 Skill">🗑</button>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+            <span style="font-size:11px;color:${dotColor};">${s.enabled ? '已启用' : '已禁用'}</span>
+            <label class="settings-toggle" style="cursor:pointer;" title="${s.enabled ? '点击禁用' : '点击启用'}">
+              <input type="checkbox" ${s.enabled ? 'checked' : ''} onchange="toggleSkillEnabled('${safeNameAttr}', this.checked)">
+              <span class="settings-toggle-slider"></span>
+            </label>
+          </div>
+        </div>`;
+    }
+
+    async function toggleSkillEnabled(name, enabled) {
+      try {
+        const res = await fetch(`/api/skills/${encodeURIComponent(name)}/enable`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showSettingsToast(enabled ? `✓ "${name}" 已启用` : `"${name}" 已禁用`);
+        renderSkillsTab(); // 刷新列表
+      } catch(e) {
+        showSettingsToast('设置失败: ' + e.message, true);
+        renderSkillsTab(); // 还原 UI 状态
+      }
+    }
+
+    async function deleteSkill(name) {
+      if (!confirm(`确认删除 Skill "${name}"？\n此操作会删除整个 Skill 目录，不可撤销。`)) return;
+      try {
+        const res  = await fetch(`/api/skills/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        showSettingsToast(`✓ Skill "${name}" 已删除`);
+        renderSkillsTab();
+      } catch(e) {
+        showSettingsToast('删除失败: ' + e.message, true);
+      }
+    }
+
+    async function uploadSkill(input) {
+      const file = input.files[0];
+      if (!file) return;
+      input.value = ''; // 允许重复上传同一文件
+
+      // 临时在 Tab 内容区顶部显示进度条
+      const body = document.getElementById('settings-body');
+      const progressBar = document.createElement('div');
+      progressBar.style.cssText = 'margin-bottom:12px;padding:10px 14px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:8px;font-size:12px;color:var(--accent);';
+      progressBar.textContent   = `⏳ 正在上传 ${file.name}…`;
+      body.prepend(progressBar);
+
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res  = await fetch('/api/skills/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          showSettingsToast('上传失败: ' + (data.error || 'HTTP ' + res.status), true);
+        } else {
+          showSettingsToast(`✓ ${data.message}`);
+        }
+      } catch(e) {
+        showSettingsToast('上传失败: ' + e.message, true);
+      } finally {
+        renderSkillsTab(); // 无论成败都刷新列表
+      }
+    }
+
+    async function reloadSkills() {
+      try {
+        const res  = await fetch('/api/skills/reload', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        showSettingsToast(`✓ ${data.message}`);
+        renderSkillsTab();
+      } catch(e) {
+        showSettingsToast('重载失败: ' + e.message, true);
+      }
+    }
+
+    // ── 语音输入（Web Audio API → WAV 16kHz PCM，适配 DashScope SDK）──────
+    let audioContext  = null;
+    let audioStream   = null;
+    let scriptProcessor = null;
+    let pcmChunks     = [];
+    let isRecording   = false;
+
+    async function toggleRecording() {
+      if (isRecording) stopRecording();
+      else await startRecording();
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showSettingsToast('浏览器不支持麦克风访问', true); return;
+      }
+      try {
+        const SAMPLE_RATE = 16000;
+        audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: { sampleRate: SAMPLE_RATE, channelCount: 1, echoCancellation: true }
+        });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SAMPLE_RATE });
+        const source = audioContext.createMediaStreamSource(audioStream);
+        scriptProcessor = audioContext.createScriptProcessor(4096, 1, 1);
+        pcmChunks = [];
+
+        scriptProcessor.onaudioprocess = e => {
+          const f32 = e.inputBuffer.getChannelData(0);
+          // Float32 → Int16 PCM
+          const i16 = new Int16Array(f32.length);
+          for (let i = 0; i < f32.length; i++) {
+            const s = Math.max(-1, Math.min(1, f32[i]));
+            i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          pcmChunks.push(new Int16Array(i16));
+        };
+
+        source.connect(scriptProcessor);
+        scriptProcessor.connect(audioContext.destination);
+        isRecording = true;
+        setMicState('recording');
+      } catch (e) {
+        showSettingsToast(e.name === 'NotAllowedError' ? '请允许浏览器访问麦克风' : '麦克风启动失败: ' + e.message, true);
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      setMicState('loading');
+      if (scriptProcessor) { scriptProcessor.disconnect(); scriptProcessor = null; }
+      if (audioContext)    { audioContext.close(); audioContext = null; }
+      if (audioStream)     { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+
+      // 合并 PCM 块，封装成 WAV
+      const totalLen = pcmChunks.reduce((n, c) => n + c.length, 0);
+      const pcm = new Int16Array(totalLen);
+      let offset = 0;
+      for (const c of pcmChunks) { pcm.set(c, offset); offset += c.length; }
+      const wavBlob = pcmToWav(pcm, 16000);
+      sendAudioForASR(wavBlob);
+    }
+
+    /** Int16Array PCM → WAV Blob */
+    function pcmToWav(pcm, sampleRate) {
+      const buf = new ArrayBuffer(44 + pcm.byteLength);
+      const v   = new DataView(buf);
+      const w32 = (o, val, le) => v.setUint32(o, val, le);
+      const w16 = (o, val, le) => v.setUint16(o, val, le);
+      w32(0,  0x52494646, false); // RIFF
+      w32(4,  36 + pcm.byteLength, true);
+      w32(8,  0x57415645, false); // WAVE
+      w32(12, 0x666d7420, false); // fmt
+      w32(16, 16, true);          // chunk size
+      w16(20, 1,  true);          // PCM
+      w16(22, 1,  true);          // channels
+      w32(24, sampleRate, true);
+      w32(28, sampleRate * 2, true);
+      w16(32, 2,  true);          // block align
+      w16(34, 16, true);          // bits
+      w32(36, 0x64617461, false); // data
+      w32(40, pcm.byteLength, true);
+      new Int16Array(buf, 44).set(pcm);
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    async function sendAudioForASR(blob) {
+      const formData = new FormData();
+      formData.append('audio', blob, 'recording.wav');
+      try {
+        const res = await fetch('/api/asr', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.error) {
+          showSettingsToast('识别失败: ' + data.error, true);
+        } else if (data.text) {
+          const cur = inputEl.value.trim();
+          inputEl.value = cur ? cur + ' ' + data.text : data.text;
+          inputEl.dispatchEvent(new Event('input')); // 触发自动高度
+          inputEl.focus();
+        } else {
+          showSettingsToast('未识别到语音内容', true);
+        }
+      } catch (e) {
+        showSettingsToast('网络错误: ' + e.message, true);
+      } finally {
+        setMicState('idle');
+      }
+    }
+
+    // ── 代码块复制 ──────────────────────────────────────────────
+    function copyCodeBlock(btn) {
+      const code = btn.closest('.code-block')?.querySelector('code');
+      if (!code) return;
+      navigator.clipboard.writeText(code.textContent || '').then(() => {
+        btn.textContent = '✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+      }).catch(() => {});
+    }
+
+    // ── 会话重命名 ─────────────────────────────────────────────
+    function startRenameSession(sid, titleEl) {
+      const original = titleEl.textContent;
+      const input = document.createElement('input');
+      input.className = 'session-title-input';
+      input.value = original;
+      titleEl.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let committed = false;
+      const commit = async () => {
+        if (committed) return;
+        committed = true;
+        const newTitle = input.value.trim();
+        if (newTitle && newTitle !== original) {
+          try {
+            const res = await fetch(`/api/session/${sid}/title`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title: newTitle })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            titleEl.textContent = newTitle;
+          } catch (e) {
+            titleEl.textContent = original;
+            console.error('重命名失败', e);
+          }
+        } else {
+          titleEl.textContent = original;
+        }
+        input.replaceWith(titleEl);
+      };
+
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+        if (e.key === 'Escape') {
+          committed = true;
+          titleEl.textContent = original;
+          input.replaceWith(titleEl);
+        }
+      });
+    }
+
+    // ── 拖拽上传 ───────────────────────────────────────────────
+    (function initDragDrop() {
+      const overlay = document.getElementById('dropOverlay');
+      let dragCounter = 0;
+
+      document.addEventListener('dragenter', e => {
+        if (!e.dataTransfer?.types?.includes('Files')) return;
+        dragCounter++;
+        overlay.classList.add('active');
+      });
+      document.addEventListener('dragleave', () => {
+        dragCounter = Math.max(0, dragCounter - 1);
+        if (dragCounter === 0) overlay.classList.remove('active');
+      });
+      document.addEventListener('dragover', e => { e.preventDefault(); });
+      document.addEventListener('drop', async e => {
+        e.preventDefault();
+        dragCounter = 0;
+        overlay.classList.remove('active');
+        const files = Array.from(e.dataTransfer.files || []);
+        if (!files.length) return;
+        for (const file of files) {
+          if (file.type.startsWith('image/') && files.length === 1) {
+            await loadImageAsBase64(file);
+          } else {
+            await uploadFileToServer(file);
+          }
+        }
+      });
+    })();
+
+    // ── 聊天内搜索 ─────────────────────────────────────────────
+    let searchMatches = [];
+    let searchCurrentIdx = -1;
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        e.preventDefault();
+        toggleSearch();
+      }
+    });
+
+    function toggleSearch() {
+      const bar = document.getElementById('chatSearchBar');
+      if (bar.classList.contains('visible')) {
+        closeSearch();
+      } else {
+        bar.classList.add('visible');
+        document.getElementById('chatSearchInput').focus();
+      }
+    }
+
+    function closeSearch() {
+      document.getElementById('chatSearchBar').classList.remove('visible');
+      document.getElementById('chatSearchInput').value = '';
+      document.getElementById('searchCount').textContent = '';
+      clearSearchHighlights();
+      searchMatches = [];
+      searchCurrentIdx = -1;
+    }
+
+    let _searchTimer;
+    document.getElementById('chatSearchInput').addEventListener('input', () => {
+      clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(doSearch, 180);
+    });
+    document.getElementById('chatSearchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.shiftKey ? searchNav(-1) : searchNav(1); }
+      if (e.key === 'Escape') closeSearch();
+    });
+
+    function doSearch() {
+      clearSearchHighlights();
+      const query = document.getElementById('chatSearchInput').value.trim();
+      document.getElementById('searchCount').textContent = '';
+      searchMatches = []; searchCurrentIdx = -1;
+      if (!query) return;
+
+      messagesEl.querySelectorAll('.bubble').forEach(b => highlightInNode(b, query));
+      searchMatches = Array.from(messagesEl.querySelectorAll('mark.search-highlight'));
+      if (searchMatches.length === 0) {
+        document.getElementById('searchCount').textContent = '无匹配';
+        return;
+      }
+      searchCurrentIdx = 0;
+      searchMatches[0].classList.add('current');
+      searchMatches[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('searchCount').textContent = '1/' + searchMatches.length;
+    }
+
+    function highlightInNode(el, query) {
+      if (!el) return;
+      // 跳过操作按钮区
+      if (el.classList?.contains('bubble-actions') || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      const children = Array.from(el.childNodes);
+      for (const node of children) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent;
+          const lc = text.toLowerCase();
+          const ql = query.toLowerCase();
+          const idx = lc.indexOf(ql);
+          if (idx < 0) continue;
+          const frag = document.createDocumentFragment();
+          frag.appendChild(document.createTextNode(text.slice(0, idx)));
+          const mark = document.createElement('mark');
+          mark.className = 'search-highlight';
+          mark.textContent = text.slice(idx, idx + query.length);
+          frag.appendChild(mark);
+          frag.appendChild(document.createTextNode(text.slice(idx + query.length)));
+          el.replaceChild(frag, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          highlightInNode(node, query);
+        }
+      }
+    }
+
+    function clearSearchHighlights() {
+      messagesEl.querySelectorAll('mark.search-highlight').forEach(m => {
+        const parent = m.parentNode;
+        if (parent) { parent.replaceChild(document.createTextNode(m.textContent), m); parent.normalize(); }
+      });
+    }
+
+    function searchNav(dir) {
+      if (!searchMatches.length) return;
+      searchMatches[searchCurrentIdx]?.classList.remove('current');
+      searchCurrentIdx = (searchCurrentIdx + dir + searchMatches.length) % searchMatches.length;
+      searchMatches[searchCurrentIdx]?.classList.add('current');
+      searchMatches[searchCurrentIdx]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('searchCount').textContent = (searchCurrentIdx + 1) + '/' + searchMatches.length;
+    }
+
+    function setMicState(state) {
+      const btn = document.getElementById('micBtn');
+      if (!btn) return;
+      btn.className = 'btn-mic' + (state === 'recording' ? ' recording' : state === 'loading' ? ' loading' : '');
+      btn.title = state === 'recording' ? '点击停止录音' : state === 'loading' ? '识别中…' : '语音输入';
+      btn.disabled = state === 'loading';
+      // loading 时显示旋转圈，其余显示麦克风 SVG
+      btn.innerHTML = state === 'loading'
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin .8s linear infinite"><path d="M12 2a10 10 0 0 1 10 10"/></svg>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`;
+    }
+  </script>
+</body>
+</html>

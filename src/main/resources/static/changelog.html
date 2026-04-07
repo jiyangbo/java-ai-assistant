@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kayi · 版本记录</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── 暗色主题 ─────────────────────────────── */
+    :root,
+    [data-theme="dark"] {
+      --bg:        #030b14;
+      --surface:   #06111f;
+      --surface2:  #0a1a2e;
+      --border:    #143050;
+      --accent:    #00d4ff;
+      --accent2:   #7c3aed;
+      --text:      #c8e8ff;
+      --text-muted:#3d6a88;
+      --radius:    10px;
+      --glow-xs:   0 0 8px rgba(0,212,255,.15);
+      --glow-md:   0 0 28px rgba(0,212,255,.3);
+    }
+
+    /* ── 亮色主题 ─────────────────────────────── */
+    [data-theme="light"] {
+      --bg:        #f0f4ff;
+      --surface:   #ffffff;
+      --surface2:  #e8eeff;
+      --border:    #c5d3f0;
+      --accent:    #2563eb;
+      --accent2:   #7c3aed;
+      --text:      #0f172a;
+      --text-muted:#64748b;
+      --radius:    10px;
+      --glow-xs:   none;
+      --glow-md:   none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background .2s, color .2s;
+    }
+
+    [data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(0,212,255,.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(124,58,237,.06) 0%, transparent 55%),
+        linear-gradient(rgba(0,212,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* ── 头部 ─────────────────────────────────── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+      transition: background .2s, border-color .2s;
+    }
+    [data-theme="dark"] header {
+      box-shadow: 0 1px 0 rgba(0,212,255,.15), 0 4px 20px rgba(0,0,0,.4);
+    }
+    [data-theme="dark"] header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 30%, var(--accent2) 70%, transparent 100%);
+      opacity: .5;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .15s;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+    .back-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow-xs); }
+
+    .page-title {
+      font-size: 16px; font-weight: 700; letter-spacing: 1.5px;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+    [data-theme="dark"] .page-title {
+      color: #e0f8ff;
+      text-shadow: 0 0 20px rgba(0,212,255,.6), 0 0 40px rgba(0,212,255,.2);
+    }
+    [data-theme="light"] .page-title { color: var(--accent); }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      width: 34px; height: 34px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .btn-icon:hover { background: var(--surface2); color: var(--accent); border-color: var(--accent); box-shadow: var(--glow-xs); }
+
+    /* ── 内容区 ────────────────────────────────── */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+      width: 100%;
+    }
+
+    .version-block {
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    [data-theme="dark"] .version-block:hover { border-color: rgba(0,212,255,.3); }
+
+    .version-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      transition: background .2s, border-color .2s;
+    }
+
+    .version-tag {
+      font-size: 12px; font-weight: 700;
+      background: var(--accent2); color: #fff;
+      padding: 2px 10px; border-radius: 20px; letter-spacing: .5px;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+    .version-tag.latest { background: var(--accent); color: #000; }
+    .version-date {
+      font-size: 12px; color: var(--text-muted);
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+
+    .version-body {
+      padding: 14px 20px;
+      background: var(--surface2);
+      transition: background .2s;
+    }
+
+    .change-group { margin-bottom: 12px; }
+    .change-group:last-child { margin-bottom: 0; }
+
+    .change-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 7px;
+      padding: 2px 8px; border-radius: 4px; display: inline-block;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+    .label-feat { background: rgba(0,150,255,.12); color: var(--accent); }
+    .label-fix  { background: rgba(255,68,102,.1);  color: #ff6680; }
+    .label-opt  { background: rgba(124,58,237,.12); color: #a78bfa; }
+
+    [data-theme="light"] .label-feat { background: rgba(37,99,235,.1); color: #2563eb; }
+    [data-theme="light"] .label-fix  { background: rgba(220,38,38,.08); color: #dc2626; }
+
+    .change-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .change-list li {
+      font-size: 13px; color: var(--text);
+      padding-left: 16px; position: relative; line-height: 1.7;
+    }
+    .change-list li::before { content: '·'; position: absolute; left: 4px; color: var(--accent); }
+
+    .page-footer {
+      text-align: center; font-size: 12px; color: var(--text-muted);
+      padding: 20px; border-top: 1px solid var(--border);
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      transition: border-color .2s, color .2s;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <a class="back-btn" href="/">&#8592; 返回</a>
+      <span class="page-title">版本记录</span>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag latest">v0.8</span>
+        <span class="version-date">2026-03-13</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>MCP 动态管理：新增 McpRegistryManager + McpController，支持运行时增删改查 MCP Server，配置持久化到 mcp-servers.json，重启自动恢复连接</li>
+            <li>MCP REST API：GET/POST/PUT/DELETE /api/mcp/servers，支持启用/禁用、测试连接、手动重连、获取工具列表</li>
+            <li>MCP 诊断接口：POST /api/mcp/servers/{id}/diagnose，原始 SSE 事件 + POST 响应体透传，可视化排查协议问题</li>
+            <li>PPT 生成工具（PptTool）：generatePpt / listPptTemplates，支持 cover / section / content / two_column / closing 五种页面类型，内置深海蓝专业配色，生成后自动显示下载卡片</li>
+            <li>PPT 模板系统：{workspace}/ppttemplate/ 目录放置 .pptx 模板，工具优先加载模板的母版/主题，无模板时使用内置样式兜底</li>
+            <li>新增 ppt-generation Skill：引导 LLM 规划幻灯片结构、提炼内容、选择模板，包含工作汇报/产品介绍/培训课件等典型示例</li>
+          </ul>
+        </div>
+        <div class="change-group">
+          <span class="change-label label-fix">Bug Fix</span>
+          <ul class="change-list">
+            <li>修复 DashScope 等云端 MCP 服务连接失败：SSE 连接在发送 endpoint 事件后即关闭（非标准行为），响应通过 POST body 返回而非 SSE 通道，SDK 默认 BodyHandlers.discarding() 丢弃响应体导致 60 秒超时</li>
+          </ul>
+        </div>
+        <div class="change-group">
+          <span class="change-label label-opt">优化</span>
+          <ul class="change-list">
+            <li>新增 BodyFirstSseTransport：自定义 McpClientTransport，URLConnection 容忍 chunked EOF 关闭，读取 POST 响应体并投递到 session handler，作为标准 SDK Transport 的兼容模式兜底</li>
+            <li>MCP 连接策略：先尝试标准 HttpClientSseClientTransport，失败自动降级到 BodyFirstSseTransport，兼容标准与非标准 SSE 服务</li>
+            <li>降低 io.modelcontextprotocol 日志级别（DEBUG → WARN），消除 MCP 连接后的日志刷屏</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.7</span>
+        <span class="version-date">2026-03-08</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>工具调用进度实时推送：SSE 新增 tool_start / tool_done / confirmation_required 事件，前端实时展示工具执行状态（⚙️ 旋转动画 → ✅ 完成）</li>
+            <li>人工确认机制：危险工具（exec / writeFile / gitRun 等）执行前弹出确认气泡，用户点击「允许」或「拒绝」后继续，超时自动取消（A.confirm-dangerous-tools=true 启用）</li>
+            <li>文件上传：📎 按钮上传任意文件到 workspace/uploads/{sessionId}/，路径自动注入对话框；图片文件自动切换为 Base64 多模态模式</li>
+            <li>多模态支持：粘贴或上传图片 → Base64 + MimeType 随消息发送给视觉模型，支持 image/jpeg、image/png、image/gif、image/webp</li>
+            <li>MCP Client 支持：新增 McpClientConfig，连接外部 MCP Server 并将其工具导入 AgentEngine（spring.ai.mcp.client.enabled=true 启用）</li>
+          </ul>
+        </div>
+        <div class="change-group">
+          <span class="change-label label-opt">优化 / 重构</span>
+          <ul class="change-list">
+            <li>SessionContext（ThreadLocal）跨线程透传 sessionId，确保虚拟线程中工具事件正确关联会话</li>
+            <li>BrowserTool.java Python 脚本全部改用 Java Text Block（"""..."""），消除大量字符串拼接</li>
+            <li>SessionManager 新增 buildMessages(sessionId, systemPrompt, Message) 重载，支持多模态 UserMessage</li>
+            <li>新增 POST /api/upload（文件上传）、POST /api/session/{id}/confirm（人工确认）接口</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.6</span>
+        <span class="version-date">2026-03-07</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-fix">Bug Fix</span>
+          <ul class="change-list">
+            <li>修复"新建会话"误删旧会话的问题（不再调用 DELETE API，旧会话完整保留）</li>
+            <li>修复会话持久化：Jackson RuntimeException 导致 loadAll() 中断，改用 catch(Exception) + 显式 for-loop</li>
+            <li>修复 @PathVariable 缺少显式名称导致 500 错误</li>
+            <li>修复 Map.of() NPE：消息 content 为 null 时改用 LinkedHashMap</li>
+          </ul>
+        </div>
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>会话持久化到磁盘（sessions-dir），重启后自动恢复历史</li>
+            <li>侧边栏支持删除会话（点击 ✕ 按钮，同步删除磁盘文件）</li>
+            <li>Docker 沙箱模式（sandbox-mode=docker），隔离 exec 执行环境</li>
+            <li>Playwright 浏览器自动化支持（browser-automation Skill）</li>
+            <li>新增内置 Skills：code-analysis / data-processing / git-operations / file-management / system-diagnostics / browser-automation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.5</span>
+        <span class="version-date">2026-02-20</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>多 Agent 协作：SubAgentTool（委托子任务）+ TaskPlannerTool（并发子任务）</li>
+            <li>文件型持久记忆：MemoryTool（save / recall / list / search / delete）</li>
+            <li>GitTool：支持常用 git 操作</li>
+            <li>CodeSandboxTool：多语言代码执行（Python / Node.js / Bash / Java）</li>
+            <li>MCP Server：暴露工具给外部 MCP 客户端（Cursor / Claude Desktop）</li>
+            <li>DatabaseTool：JDBC 查询，结果格式化为 Markdown 表格</li>
+          </ul>
+        </div>
+        <div class="change-group">
+          <span class="change-label label-opt">优化</span>
+          <ul class="change-list">
+            <li>ToolCallback[] 启动时缓存，避免每次请求重复反射扫描</li>
+            <li>TaskPlannerTool 改用虚拟线程池（newVirtualThreadPerTaskExecutor）</li>
+            <li>Jackson 替换手写 JSON 解析器</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.4</span>
+        <span class="version-date">2026-01-15</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>Web 前端 Chat UI：SSE 流式输出、Markdown 渲染、代码高亮（highlight.js）</li>
+            <li>KaTeX 数学公式渲染（行内 $...$ + 块级 $$...$$）</li>
+            <li>会话侧边栏，支持多会话管理与切换</li>
+            <li>亮色 / 暗色主题切换（Cyberpunk 科技风设计）</li>
+            <li>自定义用户/AI 头像（Emoji 选择 + 图片上传）</li>
+            <li>SkillWatcher：WatchService 热重载外部 Skills</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.3</span>
+        <span class="version-date">2025-12-01</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>Skill 系统：SKILL.md 文件驱动，AI 按需 read_skill() 获取完整操作指南</li>
+            <li>内置 Skills：web-search / shell / http-fetch</li>
+            <li>SessionManager：多会话历史管理，超过 historyLimit*2 自动剪枝</li>
+            <li>SSE 流式接口（POST /api/chat/stream），逐 Token 推送</li>
+            <li>WebFetchTool：HTML 转 Markdown，内置 SSRF 防护</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.2</span>
+        <span class="version-date">2025-11-01</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">新功能</span>
+          <ul class="change-list">
+            <li>多模型后端：Anthropic / OpenAI / 通义千问（A.model-provider 切换）</li>
+            <li>ShellTool：exec / readFile / writeFile</li>
+            <li>用 MethodToolCallbackProvider 绕开 CGLIB 代理导致 @Tool 注解找不到的问题</li>
+            <li>AgentEngine：Tool-Use 自主决策循环（多轮工具调用）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-header">
+        <span class="version-tag">v0.1</span>
+        <span class="version-date">2025-10-01</span>
+      </div>
+      <div class="version-body">
+        <div class="change-group">
+          <span class="change-label label-feat">初始版本</span>
+          <ul class="change-list">
+            <li>Spring Boot 3.3.4 + Spring AI 1.0.0 基础架构</li>
+            <li>REST API：POST /api/chat（同步对话），DELETE /api/session/{id}</li>
+            <li>CLI 交互模式（A.cli-mode=true 启用）</li>
+            <li>SystemPromptBuilder：运行环境 + 工具说明 + Skills 注入系统提示词</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="page-footer">Kayi · java-ai-assistant · Spring Boot + Spring AI</footer>
+
+  <script>
+    const THEME_KEY = 'kayi-theme';
+    const htmlEl   = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+
+    // 与 index.html 共享同一个 localStorage key，主题联动
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      themeBtn.textContent = theme === 'light' ? '☀️' : '🌙';
+      themeBtn.title = theme === 'light' ? '切换到暗色' : '切换到亮色';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function toggleTheme() {
+      applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+  </script>
+</body>
+</html>
