@@ -21,7 +21,7 @@ spring:
     # OpenAI 模式：base-url 不填（用默认值），api-key 填 OpenAI Key
     openai:
       #api-key: ${DASHSCOPE_API_KEY:${OPENAI_API_KEY:}}
-      api-key: sk-57aba3d8084d460ab56b580e3ff4e266
+      api-key:
       # 千问：https://dashscope.aliyuncs.com/compatible-mode
       # OpenAI：留空即可（Spring AI 默认 https://api.openai.com）
       base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
@@ -75,7 +75,7 @@ A:
   # 搜索引擎配置（按优先级：博查 → 秘塔 → DuckDuckGo 兜底）
   search:
     # 博查AI（推荐，国内最强AI搜索，DeepSeek官方供应商）注册：open.bochaai.com
-    bocha-api-key: ${BOCHA_API_KEY:sk-0a7a5bcda5304e72ae74bf648621c0d3}
+    bocha-api-key: ${BOCHA_API_KEY:}
     # 秘塔搜索（¥0.03/次，备用）注册：metaso.cn
     metaso-api-key: ${METASO_API_KEY:}
   # 确认超时时间（秒），超时后自动取消操作
